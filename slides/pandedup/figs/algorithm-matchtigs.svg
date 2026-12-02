@@ -1,0 +1,491 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1290" height="477" viewBox="0 0 1290 477"
+     role="img" aria-labelledby="am-title am-desc">
+  <title id="am-title">Matchtigs search with free connections and weighted unitig traversals</title>
+  <desc id="am-desc">DNA labels identify every unitig. A directed edge connects two
+  unitigs with a three-base overlap, at zero cost. Crossing a unitig costs its length
+  minus three. When both ends of a unitig have settled distances, their sum plus the
+  crossing cost gives the bridge cost. The first match consumes its two free ends. The repaired distances
+  yield a second match.</desc>
+  <defs>
+    <marker id="am-arrow" viewBox="0 0 10 10" refX="8" refY="5"
+            markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M1 1L8 5L1 9" fill="none" stroke="#c5ced8" stroke-width="1.4"/>
+    </marker>
+    <marker id="am-bfs-forward" viewBox="0 0 10 10" refX="8" refY="5"
+            markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M1 1L8 5L1 9" fill="none" stroke="#245b9c" stroke-width="1.4"/>
+    </marker>
+    <marker id="am-bfs-reverse" viewBox="0 0 10 10" refX="8" refY="5"
+            markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M1 1L8 5L1 9" fill="none" stroke="#7748ae" stroke-width="1.4"/>
+    </marker>
+  </defs>
+  <style>
+    .am-figure { font: 24px Arial, Helvetica, sans-serif; fill: #182738; }
+    .am-heading { font-size: 32px; font-weight: 600; }
+    .am-label { font-size: 23px; font-weight: 600; fill: #475569; }
+    .am-badge { font-size: 19px; font-weight: 700; }
+    .am-small { font-size: 18px; fill: #475569; }
+    .am-traversal { font-size: 16px; fill: #475569; }
+    .am-edge { fill: none; stroke: #c5ced8; stroke-width: 2; marker-end: url(#am-arrow); }
+    .am-forward { fill: #245b9c; }
+    .am-reverse { fill: #7748ae; }
+    .am-distance { font-size: 18px; font-weight: 700; }
+    .am-bridge { font-size: 14px; font-weight: 700; fill: #805617; }
+    .am-stale { text-decoration: line-through; opacity: .15; }
+    .am-dna { font: 19px "DejaVu Sans Mono", monospace; }
+    svg:root .am-animation-only { display: none; }
+  </style>
+  <g class="am-figure" transform="translate(90 0)">
+<text x="30" y="43" class="am-heading" text-anchor="start">k = 4</text>
+<text x="132" y="43" class="am-small" text-anchor="start">Each in-between k-mer costs 1</text>
+<text x="72" y="168" class="am-label" text-anchor="middle">Free suffixes</text>
+<text x="1038" y="168" class="am-label" text-anchor="middle">Free prefixes</text>
+<path d="M582 205C789.27 205 797.73 205 1005 205" class="am-edge"/>
+<path d="M426 135.5C543.11 135.5 547.89 135.5 665 135.5" class="am-edge"/>
+<path d="M436 243.5C553.11 243.5 557.89 243.5 675 243.5" class="am-edge"/>
+<path d="M436 243.5C550.66 243.5 555.34 353.5 670 353.5" class="am-edge"/>
+<path d="M426 353.5C548.01 353.5 552.99 243.5 675 243.5" class="am-edge"/>
+<path d="M426 353.5C545.56 353.5 550.44 353.5 670 353.5" class="am-edge"/>
+<path d="M426 425C548.01 425 552.99 425 675 425" class="am-edge"/>
+<path d="M748 135.5C873.93 135.5 879.07 205 1005 205" class="am-edge"/>
+<path d="M738 243.5C868.83 243.5 874.17 205 1005 205" class="am-edge"/>
+<path d="M743 353.5C871.38 353.5 876.62 425 1005 425" class="am-edge"/>
+<path d="M738 425C868.83 425 874.17 425 1005 425" class="am-edge"/>
+<path d="M102 205C306.33 205 314.67 205 519 205" class="am-edge"/>
+<path d="M102 205C229.89 205 235.11 135.5 363 135.5" class="am-edge"/>
+<path d="M102 205C224.99 205 230.01 243.5 353 243.5" class="am-edge"/>
+<path d="M102 425C229.89 425 235.11 353.5 363 353.5" class="am-edge"/>
+<path d="M102 425C229.89 425 235.11 425 363 425" class="am-edge"/>
+<rect x="522" y="182" width="60" height="46" rx="5" fill="white" stroke="#94a3b8" stroke-width="1.5"/>
+<text x="552" y="203" class="am-dna" text-anchor="middle">AGGG</text>
+<text x="552" y="221" class="am-traversal" text-anchor="middle">cost 1</text>
+<rect x="366" y="112.5" width="60" height="46" rx="5" fill="white" stroke="#94a3b8" stroke-width="1.5"/>
+<text x="396" y="133.5" class="am-dna" text-anchor="middle">AGGT</text>
+<text x="396" y="151.5" class="am-traversal" text-anchor="middle">cost 1</text>
+<rect x="356" y="220.5" width="80" height="46" rx="5" fill="white" stroke="#94a3b8" stroke-width="1.5"/>
+<text x="396" y="241.5" class="am-dna" text-anchor="middle">AGGCGG</text>
+<text x="396" y="259.5" class="am-traversal" text-anchor="middle">cost 3</text>
+<rect x="366" y="330.5" width="60" height="46" rx="5" fill="white" stroke="#94a3b8" stroke-width="1.5"/>
+<text x="396" y="351.5" class="am-dna" text-anchor="middle">ACGG</text>
+<text x="396" y="369.5" class="am-traversal" text-anchor="middle">cost 1</text>
+<rect x="366" y="402" width="60" height="46" rx="5" fill="white" stroke="#94a3b8" stroke-width="1.5"/>
+<text x="396" y="423" class="am-dna" text-anchor="middle">ACGA</text>
+<text x="396" y="441" class="am-traversal" text-anchor="middle">cost 1</text>
+<rect x="668" y="112.5" width="80" height="46" rx="5" fill="white" stroke="#94a3b8" stroke-width="1.5"/>
+<text x="708" y="133.5" class="am-dna" text-anchor="middle">GGTGGG</text>
+<text x="708" y="151.5" class="am-traversal" text-anchor="middle">cost 3</text>
+<rect x="678" y="220.5" width="60" height="46" rx="5" fill="white" stroke="#94a3b8" stroke-width="1.5"/>
+<text x="708" y="241.5" class="am-dna" text-anchor="middle">CGGG</text>
+<text x="708" y="259.5" class="am-traversal" text-anchor="middle">cost 1</text>
+<rect x="673" y="330.5" width="70" height="46" rx="5" fill="white" stroke="#94a3b8" stroke-width="1.5"/>
+<text x="708" y="351.5" class="am-dna" text-anchor="middle">CGGAC</text>
+<text x="708" y="369.5" class="am-traversal" text-anchor="middle">cost 2</text>
+<rect x="678" y="402" width="60" height="46" rx="5" fill="white" stroke="#94a3b8" stroke-width="1.5"/>
+<text x="708" y="423" class="am-dna" text-anchor="middle">CGAC</text>
+<text x="708" y="441" class="am-traversal" text-anchor="middle">cost 1</text>
+<rect x="42" y="182" width="60" height="46" rx="5" fill="#edf4fb" stroke="#94a3b8" stroke-width="1.5"/>
+<text x="72" y="211" class="am-dna" text-anchor="middle">AAGG</text>
+<rect x="42" y="402" width="60" height="46" rx="5" fill="#edf4fb" stroke="#94a3b8" stroke-width="1.5"/>
+<text x="72" y="431" class="am-dna" text-anchor="middle">AACG</text>
+<rect x="1008" y="182" width="60" height="46" rx="5" fill="#f1eaf8" stroke="#94a3b8" stroke-width="1.5"/>
+<text x="1038" y="211" class="am-dna" text-anchor="middle">GGGA</text>
+<rect x="1008" y="402" width="60" height="46" rx="5" fill="#f1eaf8" stroke="#94a3b8" stroke-width="1.5"/>
+<text x="1038" y="431" class="am-dna" text-anchor="middle">GACA</text>
+<rect x="3" y="192" width="34" height="26" rx="5" fill="#9c2636" fill-opacity=".40"/>
+<text x="20" y="212" class="am-badge" text-anchor="middle">1</text>
+<rect x="3" y="412" width="34" height="26" rx="5" fill="#974214" fill-opacity=".40"/>
+<text x="20" y="432" class="am-badge" text-anchor="middle">2</text>
+<rect x="1073" y="192" width="34" height="26" rx="5" fill="#785900" fill-opacity=".40"/>
+<text x="1090" y="212" class="am-badge" text-anchor="middle">3</text>
+<rect x="1073" y="412" width="34" height="26" rx="5" fill="#236c38" fill-opacity=".40"/>
+<text x="1090" y="432" class="am-badge" text-anchor="middle">4</text>
+<g class="fragment current-visible am-animation-only" data-fragment-index="0">
+<path d="M102 205C224.99 205 230.01 243.5 353 243.5" fill="none" stroke="#245b9c" stroke-width="2" marker-end="url(#am-bfs-forward)"/>
+<path d="M102 205C306.33 205 314.67 205 519 205" fill="none" stroke="#245b9c" stroke-width="2" marker-end="url(#am-bfs-forward)"/>
+<path d="M102 205C229.89 205 235.11 135.5 363 135.5" fill="none" stroke="#245b9c" stroke-width="2" marker-end="url(#am-bfs-forward)"/>
+<path d="M102 425C229.89 425 235.11 425 363 425" fill="none" stroke="#245b9c" stroke-width="2" marker-end="url(#am-bfs-forward)"/>
+<path d="M102 425C229.89 425 235.11 353.5 363 353.5" fill="none" stroke="#245b9c" stroke-width="2" marker-end="url(#am-bfs-forward)"/>
+<path d="M582 205C789.27 205 797.73 205 1005 205" fill="none" stroke="#7748ae" stroke-width="2" marker-end="url(#am-bfs-reverse)"/>
+<path d="M738 425C868.83 425 874.17 425 1005 425" fill="none" stroke="#7748ae" stroke-width="2" marker-end="url(#am-bfs-reverse)"/>
+<path d="M743 353.5C871.38 353.5 876.62 425 1005 425" fill="none" stroke="#7748ae" stroke-width="2" marker-end="url(#am-bfs-reverse)"/>
+<path d="M738 243.5C868.83 243.5 874.17 205 1005 205" fill="none" stroke="#7748ae" stroke-width="2" marker-end="url(#am-bfs-reverse)"/>
+<path d="M748 135.5C873.93 135.5 879.07 205 1005 205" fill="none" stroke="#7748ae" stroke-width="2" marker-end="url(#am-bfs-reverse)"/>
+<rect x="496" y="160" width="22" height="21" rx="4" fill="#e8f0fa"/>
+<text x="507" y="176" class="am-distance am-forward" text-anchor="middle">0</text>
+<rect x="586" y="160" width="22" height="21" rx="4" fill="#f2eafb"/>
+<text x="597" y="176" class="am-distance am-reverse" text-anchor="middle">0</text>
+<rect x="340" y="90.5" width="22" height="21" rx="4" fill="#e8f0fa"/>
+<text x="351" y="106.5" class="am-distance am-forward" text-anchor="middle">0</text>
+<rect x="330" y="198.5" width="22" height="21" rx="4" fill="#e8f0fa"/>
+<text x="341" y="214.5" class="am-distance am-forward" text-anchor="middle">0</text>
+<rect x="340" y="308.5" width="22" height="21" rx="4" fill="#e8f0fa"/>
+<text x="351" y="324.5" class="am-distance am-forward" text-anchor="middle">0</text>
+<rect x="340" y="380" width="22" height="21" rx="4" fill="#e8f0fa"/>
+<text x="351" y="396" class="am-distance am-forward" text-anchor="middle">0</text>
+<rect x="752" y="90.5" width="22" height="21" rx="4" fill="#f2eafb"/>
+<text x="763" y="106.5" class="am-distance am-reverse" text-anchor="middle">0</text>
+<rect x="742" y="198.5" width="22" height="21" rx="4" fill="#f2eafb"/>
+<text x="753" y="214.5" class="am-distance am-reverse" text-anchor="middle">0</text>
+<rect x="747" y="308.5" width="22" height="21" rx="4" fill="#f2eafb"/>
+<text x="758" y="324.5" class="am-distance am-reverse" text-anchor="middle">0</text>
+<rect x="742" y="380" width="22" height="21" rx="4" fill="#f2eafb"/>
+<text x="753" y="396" class="am-distance am-reverse" text-anchor="middle">0</text>
+</g>
+<g class="fragment current-visible am-animation-only" data-fragment-index="1">
+<path d="M102 205C224.99 205 230.01 243.5 353 243.5" fill="none" stroke="#245b9c" stroke-width="2" marker-end="url(#am-bfs-forward)"/>
+<path d="M102 205C306.33 205 314.67 205 519 205" fill="none" stroke="#245b9c" stroke-width="2" marker-end="url(#am-bfs-forward)"/>
+<path d="M102 205C229.89 205 235.11 135.5 363 135.5" fill="none" stroke="#245b9c" stroke-width="2" marker-end="url(#am-bfs-forward)"/>
+<path d="M102 425C229.89 425 235.11 425 363 425" fill="none" stroke="#245b9c" stroke-width="2" marker-end="url(#am-bfs-forward)"/>
+<path d="M102 425C229.89 425 235.11 353.5 363 353.5" fill="none" stroke="#245b9c" stroke-width="2" marker-end="url(#am-bfs-forward)"/>
+<path d="M582 205C789.27 205 797.73 205 1005 205" fill="none" stroke="#7748ae" stroke-width="2" marker-end="url(#am-bfs-reverse)"/>
+<path d="M738 425C868.83 425 874.17 425 1005 425" fill="none" stroke="#7748ae" stroke-width="2" marker-end="url(#am-bfs-reverse)"/>
+<path d="M743 353.5C871.38 353.5 876.62 425 1005 425" fill="none" stroke="#7748ae" stroke-width="2" marker-end="url(#am-bfs-reverse)"/>
+<path d="M738 243.5C868.83 243.5 874.17 205 1005 205" fill="none" stroke="#7748ae" stroke-width="2" marker-end="url(#am-bfs-reverse)"/>
+<path d="M748 135.5C873.93 135.5 879.07 205 1005 205" fill="none" stroke="#7748ae" stroke-width="2" marker-end="url(#am-bfs-reverse)"/>
+<rect x="496" y="160" width="22" height="21" rx="4" fill="#e8f0fa"/>
+<text x="507" y="176" class="am-distance am-forward" text-anchor="middle">0</text>
+<rect x="586" y="160" width="22" height="21" rx="4" fill="#f2eafb"/>
+<text x="597" y="176" class="am-distance am-reverse" text-anchor="middle">0</text>
+<text x="552" y="175" class="am-bridge" text-anchor="middle">cost 1 link</text>
+<rect x="340" y="90.5" width="22" height="21" rx="4" fill="#e8f0fa"/>
+<text x="351" y="106.5" class="am-distance am-forward" text-anchor="middle">0</text>
+<rect x="330" y="198.5" width="22" height="21" rx="4" fill="#e8f0fa"/>
+<text x="341" y="214.5" class="am-distance am-forward" text-anchor="middle">0</text>
+<rect x="340" y="308.5" width="22" height="21" rx="4" fill="#e8f0fa"/>
+<text x="351" y="324.5" class="am-distance am-forward" text-anchor="middle">0</text>
+<rect x="340" y="380" width="22" height="21" rx="4" fill="#e8f0fa"/>
+<text x="351" y="396" class="am-distance am-forward" text-anchor="middle">0</text>
+<rect x="752" y="90.5" width="22" height="21" rx="4" fill="#f2eafb"/>
+<text x="763" y="106.5" class="am-distance am-reverse" text-anchor="middle">0</text>
+<rect x="742" y="198.5" width="22" height="21" rx="4" fill="#f2eafb"/>
+<text x="753" y="214.5" class="am-distance am-reverse" text-anchor="middle">0</text>
+<rect x="747" y="308.5" width="22" height="21" rx="4" fill="#f2eafb"/>
+<text x="758" y="324.5" class="am-distance am-reverse" text-anchor="middle">0</text>
+<rect x="742" y="380" width="22" height="21" rx="4" fill="#f2eafb"/>
+<text x="753" y="396" class="am-distance am-reverse" text-anchor="middle">0</text>
+</g>
+<g class="fragment current-visible am-animation-only" data-fragment-index="2">
+<path d="M102 205C224.99 205 230.01 243.5 353 243.5" fill="none" stroke="#245b9c" stroke-width="2" marker-end="url(#am-bfs-forward)"/>
+<path d="M102 205C306.33 205 314.67 205 519 205" fill="none" stroke="#245b9c" stroke-width="2" marker-end="url(#am-bfs-forward)"/>
+<path d="M102 205C229.89 205 235.11 135.5 363 135.5" fill="none" stroke="#245b9c" stroke-width="2" marker-end="url(#am-bfs-forward)"/>
+<path d="M102 425C229.89 425 235.11 425 363 425" fill="none" stroke="#245b9c" stroke-width="2" marker-end="url(#am-bfs-forward)"/>
+<path d="M102 425C229.89 425 235.11 353.5 363 353.5" fill="none" stroke="#245b9c" stroke-width="2" marker-end="url(#am-bfs-forward)"/>
+<path d="M426 425C548.01 425 552.99 425 675 425" fill="none" stroke="#245b9c" stroke-width="2" marker-end="url(#am-bfs-forward)"/>
+<path d="M426 353.5C545.56 353.5 550.44 353.5 670 353.5" fill="none" stroke="#245b9c" stroke-width="2" marker-end="url(#am-bfs-forward)"/>
+<path d="M426 353.5C548.01 353.5 552.99 243.5 675 243.5" fill="none" stroke="#245b9c" stroke-width="2" marker-end="url(#am-bfs-forward)"/>
+<path d="M436 243.5C553.11 243.5 557.89 243.5 675 243.5" fill="none" stroke="#7748ae" stroke-width="2" marker-end="url(#am-bfs-reverse)"/>
+<path d="M582 205C789.27 205 797.73 205 1005 205" fill="none" stroke="#7748ae" stroke-width="2" marker-end="url(#am-bfs-reverse)"/>
+<path d="M426 135.5C543.11 135.5 547.89 135.5 665 135.5" fill="none" stroke="#245b9c" stroke-width="2" marker-end="url(#am-bfs-forward)"/>
+<path d="M738 425C868.83 425 874.17 425 1005 425" fill="none" stroke="#7748ae" stroke-width="2" marker-end="url(#am-bfs-reverse)"/>
+<path d="M743 353.5C871.38 353.5 876.62 425 1005 425" fill="none" stroke="#7748ae" stroke-width="2" marker-end="url(#am-bfs-reverse)"/>
+<path d="M738 243.5C868.83 243.5 874.17 205 1005 205" fill="none" stroke="#7748ae" stroke-width="2" marker-end="url(#am-bfs-reverse)"/>
+<path d="M748 135.5C873.93 135.5 879.07 205 1005 205" fill="none" stroke="#7748ae" stroke-width="2" marker-end="url(#am-bfs-reverse)"/>
+<rect x="496" y="160" width="22" height="21" rx="4" fill="#e8f0fa"/>
+<text x="507" y="176" class="am-distance am-forward" text-anchor="middle">0</text>
+<rect x="586" y="160" width="22" height="21" rx="4" fill="#f2eafb"/>
+<text x="597" y="176" class="am-distance am-reverse" text-anchor="middle">0</text>
+<text x="552" y="175" class="am-bridge" text-anchor="middle">cost 1 link</text>
+<rect x="340" y="90.5" width="22" height="21" rx="4" fill="#e8f0fa"/>
+<text x="351" y="106.5" class="am-distance am-forward" text-anchor="middle">0</text>
+<rect x="330" y="198.5" width="22" height="21" rx="4" fill="#e8f0fa"/>
+<text x="341" y="214.5" class="am-distance am-forward" text-anchor="middle">0</text>
+<rect x="440" y="198.5" width="22" height="21" rx="4" fill="#f2eafb"/>
+<text x="451" y="214.5" class="am-distance am-reverse" text-anchor="middle">1</text>
+<rect x="340" y="308.5" width="22" height="21" rx="4" fill="#e8f0fa"/>
+<text x="351" y="324.5" class="am-distance am-forward" text-anchor="middle">0</text>
+<rect x="430" y="308.5" width="22" height="21" rx="4" fill="#f2eafb"/>
+<text x="441" y="324.5" class="am-distance am-reverse" text-anchor="middle">1</text>
+<rect x="340" y="380" width="22" height="21" rx="4" fill="#e8f0fa"/>
+<text x="351" y="396" class="am-distance am-forward" text-anchor="middle">0</text>
+<rect x="430" y="380" width="22" height="21" rx="4" fill="#f2eafb"/>
+<text x="441" y="396" class="am-distance am-reverse" text-anchor="middle">1</text>
+<rect x="642" y="90.5" width="22" height="21" rx="4" fill="#e8f0fa"/>
+<text x="653" y="106.5" class="am-distance am-forward" text-anchor="middle">1</text>
+<rect x="752" y="90.5" width="22" height="21" rx="4" fill="#f2eafb"/>
+<text x="763" y="106.5" class="am-distance am-reverse" text-anchor="middle">0</text>
+<rect x="652" y="198.5" width="22" height="21" rx="4" fill="#e8f0fa"/>
+<text x="663" y="214.5" class="am-distance am-forward" text-anchor="middle">1</text>
+<rect x="742" y="198.5" width="22" height="21" rx="4" fill="#f2eafb"/>
+<text x="753" y="214.5" class="am-distance am-reverse" text-anchor="middle">0</text>
+<rect x="647" y="308.5" width="22" height="21" rx="4" fill="#e8f0fa"/>
+<text x="658" y="324.5" class="am-distance am-forward" text-anchor="middle">1</text>
+<rect x="747" y="308.5" width="22" height="21" rx="4" fill="#f2eafb"/>
+<text x="758" y="324.5" class="am-distance am-reverse" text-anchor="middle">0</text>
+<rect x="652" y="380" width="22" height="21" rx="4" fill="#e8f0fa"/>
+<text x="663" y="396" class="am-distance am-forward" text-anchor="middle">1</text>
+<rect x="742" y="380" width="22" height="21" rx="4" fill="#f2eafb"/>
+<text x="753" y="396" class="am-distance am-reverse" text-anchor="middle">0</text>
+</g>
+<g class="fragment current-visible am-animation-only" data-fragment-index="3">
+<path d="M102 205C224.99 205 230.01 243.5 353 243.5" fill="none" stroke="#245b9c" stroke-width="2" marker-end="url(#am-bfs-forward)"/>
+<path d="M102 205C306.33 205 314.67 205 519 205" fill="none" stroke="#245b9c" stroke-width="2" marker-end="url(#am-bfs-forward)"/>
+<path d="M102 205C229.89 205 235.11 135.5 363 135.5" fill="none" stroke="#245b9c" stroke-width="2" marker-end="url(#am-bfs-forward)"/>
+<path d="M102 425C229.89 425 235.11 425 363 425" fill="none" stroke="#245b9c" stroke-width="2" marker-end="url(#am-bfs-forward)"/>
+<path d="M102 425C229.89 425 235.11 353.5 363 353.5" fill="none" stroke="#245b9c" stroke-width="2" marker-end="url(#am-bfs-forward)"/>
+<path d="M426 425C548.01 425 552.99 425 675 425" fill="none" stroke="#245b9c" stroke-width="2" marker-end="url(#am-bfs-forward)"/>
+<path d="M426 353.5C545.56 353.5 550.44 353.5 670 353.5" fill="none" stroke="#245b9c" stroke-width="2" marker-end="url(#am-bfs-forward)"/>
+<path d="M426 353.5C548.01 353.5 552.99 243.5 675 243.5" fill="none" stroke="#245b9c" stroke-width="2" marker-end="url(#am-bfs-forward)"/>
+<path d="M436 243.5C553.11 243.5 557.89 243.5 675 243.5" fill="none" stroke="#7748ae" stroke-width="2" marker-end="url(#am-bfs-reverse)"/>
+<path d="M582 205C789.27 205 797.73 205 1005 205" fill="none" stroke="#7748ae" stroke-width="2" marker-end="url(#am-bfs-reverse)"/>
+<path d="M426 135.5C543.11 135.5 547.89 135.5 665 135.5" fill="none" stroke="#245b9c" stroke-width="2" marker-end="url(#am-bfs-forward)"/>
+<path d="M738 425C868.83 425 874.17 425 1005 425" fill="none" stroke="#7748ae" stroke-width="2" marker-end="url(#am-bfs-reverse)"/>
+<path d="M743 353.5C871.38 353.5 876.62 425 1005 425" fill="none" stroke="#7748ae" stroke-width="2" marker-end="url(#am-bfs-reverse)"/>
+<path d="M738 243.5C868.83 243.5 874.17 205 1005 205" fill="none" stroke="#7748ae" stroke-width="2" marker-end="url(#am-bfs-reverse)"/>
+<path d="M748 135.5C873.93 135.5 879.07 205 1005 205" fill="none" stroke="#7748ae" stroke-width="2" marker-end="url(#am-bfs-reverse)"/>
+<rect x="496" y="160" width="22" height="21" rx="4" fill="#e8f0fa"/>
+<text x="507" y="176" class="am-distance am-forward" text-anchor="middle">0</text>
+<rect x="586" y="160" width="22" height="21" rx="4" fill="#f2eafb"/>
+<text x="597" y="176" class="am-distance am-reverse" text-anchor="middle">0</text>
+<text x="552" y="175" class="am-bridge" text-anchor="middle">cost 1 link</text>
+<rect x="340" y="90.5" width="22" height="21" rx="4" fill="#e8f0fa"/>
+<text x="351" y="106.5" class="am-distance am-forward" text-anchor="middle">0</text>
+<rect x="330" y="198.5" width="22" height="21" rx="4" fill="#e8f0fa"/>
+<text x="341" y="214.5" class="am-distance am-forward" text-anchor="middle">0</text>
+<rect x="440" y="198.5" width="22" height="21" rx="4" fill="#f2eafb"/>
+<text x="451" y="214.5" class="am-distance am-reverse" text-anchor="middle">1</text>
+<rect x="340" y="308.5" width="22" height="21" rx="4" fill="#e8f0fa"/>
+<text x="351" y="324.5" class="am-distance am-forward" text-anchor="middle">0</text>
+<rect x="430" y="308.5" width="22" height="21" rx="4" fill="#f2eafb"/>
+<text x="441" y="324.5" class="am-distance am-reverse" text-anchor="middle">1</text>
+<text x="396" y="323.5" class="am-bridge" text-anchor="middle">cost 2 link</text>
+<rect x="340" y="380" width="22" height="21" rx="4" fill="#e8f0fa"/>
+<text x="351" y="396" class="am-distance am-forward" text-anchor="middle">0</text>
+<rect x="430" y="380" width="22" height="21" rx="4" fill="#f2eafb"/>
+<text x="441" y="396" class="am-distance am-reverse" text-anchor="middle">1</text>
+<text x="396" y="395" class="am-bridge" text-anchor="middle">cost 2 link</text>
+<rect x="642" y="90.5" width="22" height="21" rx="4" fill="#e8f0fa"/>
+<text x="653" y="106.5" class="am-distance am-forward" text-anchor="middle">1</text>
+<rect x="752" y="90.5" width="22" height="21" rx="4" fill="#f2eafb"/>
+<text x="763" y="106.5" class="am-distance am-reverse" text-anchor="middle">0</text>
+<rect x="652" y="198.5" width="22" height="21" rx="4" fill="#e8f0fa"/>
+<text x="663" y="214.5" class="am-distance am-forward" text-anchor="middle">1</text>
+<rect x="742" y="198.5" width="22" height="21" rx="4" fill="#f2eafb"/>
+<text x="753" y="214.5" class="am-distance am-reverse" text-anchor="middle">0</text>
+<text x="708" y="213.5" class="am-bridge" text-anchor="middle">cost 2 link</text>
+<rect x="647" y="308.5" width="22" height="21" rx="4" fill="#e8f0fa"/>
+<text x="658" y="324.5" class="am-distance am-forward" text-anchor="middle">1</text>
+<rect x="747" y="308.5" width="22" height="21" rx="4" fill="#f2eafb"/>
+<text x="758" y="324.5" class="am-distance am-reverse" text-anchor="middle">0</text>
+<rect x="652" y="380" width="22" height="21" rx="4" fill="#e8f0fa"/>
+<text x="663" y="396" class="am-distance am-forward" text-anchor="middle">1</text>
+<rect x="742" y="380" width="22" height="21" rx="4" fill="#f2eafb"/>
+<text x="753" y="396" class="am-distance am-reverse" text-anchor="middle">0</text>
+<text x="708" y="395" class="am-bridge" text-anchor="middle">cost 2 link</text>
+</g>
+<g class="fragment current-visible am-animation-only" data-fragment-index="4">
+<path d="M102 205C224.99 205 230.01 243.5 353 243.5" fill="none" stroke="#245b9c" stroke-width="2" marker-end="url(#am-bfs-forward)"/>
+<path d="M102 205C306.33 205 314.67 205 519 205" fill="none" stroke="#245b9c" stroke-width="2" marker-end="url(#am-bfs-forward)"/>
+<path d="M102 205C229.89 205 235.11 135.5 363 135.5" fill="none" stroke="#245b9c" stroke-width="2" marker-end="url(#am-bfs-forward)"/>
+<path d="M102 425C229.89 425 235.11 425 363 425" fill="none" stroke="#245b9c" stroke-width="2" marker-end="url(#am-bfs-forward)"/>
+<path d="M102 425C229.89 425 235.11 353.5 363 353.5" fill="none" stroke="#245b9c" stroke-width="2" marker-end="url(#am-bfs-forward)"/>
+<path d="M426 425C548.01 425 552.99 425 675 425" fill="none" stroke="#245b9c" stroke-width="2" marker-end="url(#am-bfs-forward)"/>
+<path d="M426 353.5C545.56 353.5 550.44 353.5 670 353.5" fill="none" stroke="#245b9c" stroke-width="2" marker-end="url(#am-bfs-forward)"/>
+<path d="M426 353.5C548.01 353.5 552.99 243.5 675 243.5" fill="none" stroke="#245b9c" stroke-width="2" marker-end="url(#am-bfs-forward)"/>
+<path d="M436 243.5C553.11 243.5 557.89 243.5 675 243.5" fill="none" stroke="#7748ae" stroke-width="2" marker-end="url(#am-bfs-reverse)"/>
+<path d="M582 205C789.27 205 797.73 205 1005 205" fill="none" stroke="#7748ae" stroke-width="2" marker-end="url(#am-bfs-reverse)"/>
+<path d="M426 135.5C543.11 135.5 547.89 135.5 665 135.5" fill="none" stroke="#245b9c" stroke-width="2" marker-end="url(#am-bfs-forward)"/>
+<path d="M738 425C868.83 425 874.17 425 1005 425" fill="none" stroke="#7748ae" stroke-width="2" marker-end="url(#am-bfs-reverse)"/>
+<path d="M743 353.5C871.38 353.5 876.62 425 1005 425" fill="none" stroke="#7748ae" stroke-width="2" marker-end="url(#am-bfs-reverse)"/>
+<path d="M738 243.5C868.83 243.5 874.17 205 1005 205" fill="none" stroke="#7748ae" stroke-width="2" marker-end="url(#am-bfs-reverse)"/>
+<path d="M748 135.5C873.93 135.5 879.07 205 1005 205" fill="none" stroke="#7748ae" stroke-width="2" marker-end="url(#am-bfs-reverse)"/>
+<rect x="496" y="160" width="22" height="21" rx="4" fill="#e8f0fa"/>
+<text x="507" y="176" class="am-distance am-forward" text-anchor="middle">0</text>
+<rect x="586" y="160" width="22" height="21" rx="4" fill="#f2eafb"/>
+<text x="597" y="176" class="am-distance am-reverse" text-anchor="middle">0</text>
+<text x="552" y="175" class="am-bridge" text-anchor="middle">cost 1 link</text>
+<rect x="340" y="90.5" width="22" height="21" rx="4" fill="#e8f0fa"/>
+<text x="351" y="106.5" class="am-distance am-forward" text-anchor="middle">0</text>
+<rect x="330" y="198.5" width="22" height="21" rx="4" fill="#e8f0fa"/>
+<text x="341" y="214.5" class="am-distance am-forward" text-anchor="middle">0</text>
+<rect x="440" y="198.5" width="22" height="21" rx="4" fill="#f2eafb"/>
+<text x="451" y="214.5" class="am-distance am-reverse" text-anchor="middle">1</text>
+<rect x="340" y="308.5" width="22" height="21" rx="4" fill="#e8f0fa"/>
+<text x="351" y="324.5" class="am-distance am-forward" text-anchor="middle">0</text>
+<rect x="430" y="308.5" width="22" height="21" rx="4" fill="#f2eafb"/>
+<text x="441" y="324.5" class="am-distance am-reverse" text-anchor="middle">1</text>
+<text x="396" y="323.5" class="am-bridge" text-anchor="middle">cost 2 link</text>
+<rect x="340" y="380" width="22" height="21" rx="4" fill="#e8f0fa"/>
+<text x="351" y="396" class="am-distance am-forward" text-anchor="middle">0</text>
+<rect x="430" y="380" width="22" height="21" rx="4" fill="#f2eafb"/>
+<text x="441" y="396" class="am-distance am-reverse" text-anchor="middle">1</text>
+<text x="396" y="395" class="am-bridge" text-anchor="middle">cost 2 link</text>
+<rect x="642" y="90.5" width="22" height="21" rx="4" fill="#e8f0fa"/>
+<text x="653" y="106.5" class="am-distance am-forward" text-anchor="middle">1</text>
+<rect x="752" y="90.5" width="22" height="21" rx="4" fill="#f2eafb"/>
+<text x="763" y="106.5" class="am-distance am-reverse" text-anchor="middle">0</text>
+<rect x="652" y="198.5" width="22" height="21" rx="4" fill="#e8f0fa"/>
+<text x="663" y="214.5" class="am-distance am-forward" text-anchor="middle">1</text>
+<rect x="742" y="198.5" width="22" height="21" rx="4" fill="#f2eafb"/>
+<text x="753" y="214.5" class="am-distance am-reverse" text-anchor="middle">0</text>
+<text x="708" y="213.5" class="am-bridge" text-anchor="middle">cost 2 link</text>
+<rect x="647" y="308.5" width="22" height="21" rx="4" fill="#e8f0fa"/>
+<text x="658" y="324.5" class="am-distance am-forward" text-anchor="middle">1</text>
+<rect x="747" y="308.5" width="22" height="21" rx="4" fill="#f2eafb"/>
+<text x="758" y="324.5" class="am-distance am-reverse" text-anchor="middle">0</text>
+<rect x="652" y="380" width="22" height="21" rx="4" fill="#e8f0fa"/>
+<text x="663" y="396" class="am-distance am-forward" text-anchor="middle">1</text>
+<rect x="742" y="380" width="22" height="21" rx="4" fill="#f2eafb"/>
+<text x="753" y="396" class="am-distance am-reverse" text-anchor="middle">0</text>
+<text x="708" y="395" class="am-bridge" text-anchor="middle">cost 2 link</text>
+</g>
+<g class="fragment" data-fragment-index="4">
+<path d="M102 205C306.33 205 314.67 205 519 205" fill="none" stroke="#ffc107" stroke-width="3" stroke-linecap="round"/>
+<path d="M582 205C789.27 205 797.73 205 1005 205" fill="none" stroke="#ffc107" stroke-width="3" stroke-linecap="round"/>
+<rect x="42" y="182" width="60" height="46" rx="5" fill="#fff0c1" stroke="#ffc107" stroke-width="2"/>
+<text x="72" y="211" class="am-dna" text-anchor="middle">AAGG</text>
+<rect x="522" y="182" width="60" height="46" rx="5" fill="#fff0c1" stroke="#ffc107" stroke-width="2"/>
+<text x="552" y="203" class="am-dna" text-anchor="middle">AGGG</text>
+<text x="552" y="221" class="am-traversal" text-anchor="middle">cost 1</text>
+<rect x="1008" y="182" width="60" height="46" rx="5" fill="#fff0c1" stroke="#ffc107" stroke-width="2"/>
+<text x="1038" y="211" class="am-dna" text-anchor="middle">GGGA</text>
+</g>
+<g class="fragment current-visible am-animation-only" data-fragment-index="5">
+<path d="M102 425C229.89 425 235.11 425 363 425" fill="none" stroke="#245b9c" stroke-width="2" marker-end="url(#am-bfs-forward)"/>
+<path d="M102 425C229.89 425 235.11 353.5 363 353.5" fill="none" stroke="#245b9c" stroke-width="2" marker-end="url(#am-bfs-forward)"/>
+<path d="M426 425C548.01 425 552.99 425 675 425" fill="none" stroke="#245b9c" stroke-width="2" marker-end="url(#am-bfs-forward)"/>
+<path d="M426 353.5C545.56 353.5 550.44 353.5 670 353.5" fill="none" stroke="#245b9c" stroke-width="2" marker-end="url(#am-bfs-forward)"/>
+<path d="M426 353.5C548.01 353.5 552.99 243.5 675 243.5" fill="none" stroke="#245b9c" stroke-width="2" marker-end="url(#am-bfs-forward)"/>
+<path d="M738 425C868.83 425 874.17 425 1005 425" fill="none" stroke="#7748ae" stroke-width="2" marker-end="url(#am-bfs-reverse)"/>
+<path d="M743 353.5C871.38 353.5 876.62 425 1005 425" fill="none" stroke="#7748ae" stroke-width="2" marker-end="url(#am-bfs-reverse)"/>
+<rect x="496" y="160" width="22" height="21" rx="4" fill="#e8f0fa" fill-opacity=".15"/>
+<text x="507" y="176" class="am-distance am-forward am-stale" text-anchor="middle">0</text>
+<rect x="586" y="160" width="22" height="21" rx="4" fill="#f2eafb" fill-opacity=".15"/>
+<text x="597" y="176" class="am-distance am-reverse am-stale" text-anchor="middle">0</text>
+<rect x="340" y="90.5" width="22" height="21" rx="4" fill="#e8f0fa" fill-opacity=".15"/>
+<text x="351" y="106.5" class="am-distance am-forward am-stale" text-anchor="middle">0</text>
+<rect x="330" y="198.5" width="22" height="21" rx="4" fill="#e8f0fa" fill-opacity=".15"/>
+<text x="341" y="214.5" class="am-distance am-forward am-stale" text-anchor="middle">0</text>
+<rect x="440" y="198.5" width="22" height="21" rx="4" fill="#f2eafb" fill-opacity=".15"/>
+<text x="451" y="214.5" class="am-distance am-reverse am-stale" text-anchor="middle">1</text>
+<rect x="340" y="308.5" width="22" height="21" rx="4" fill="#e8f0fa"/>
+<text x="351" y="324.5" class="am-distance am-forward" text-anchor="middle">0</text>
+<rect x="430" y="308.5" width="22" height="21" rx="4" fill="#f2eafb" fill-opacity=".15"/>
+<text x="441" y="324.5" class="am-distance am-reverse am-stale" text-anchor="middle">1</text>
+<rect x="340" y="380" width="22" height="21" rx="4" fill="#e8f0fa"/>
+<text x="351" y="396" class="am-distance am-forward" text-anchor="middle">0</text>
+<rect x="430" y="380" width="22" height="21" rx="4" fill="#f2eafb"/>
+<text x="441" y="396" class="am-distance am-reverse" text-anchor="middle">1</text>
+<text x="396" y="395" class="am-bridge" text-anchor="middle">cost 2 link</text>
+<rect x="642" y="90.5" width="22" height="21" rx="4" fill="#e8f0fa" fill-opacity=".15"/>
+<text x="653" y="106.5" class="am-distance am-forward am-stale" text-anchor="middle">1</text>
+<rect x="752" y="90.5" width="22" height="21" rx="4" fill="#f2eafb" fill-opacity=".15"/>
+<text x="763" y="106.5" class="am-distance am-reverse am-stale" text-anchor="middle">0</text>
+<rect x="652" y="198.5" width="22" height="21" rx="4" fill="#e8f0fa"/>
+<text x="663" y="214.5" class="am-distance am-forward" text-anchor="middle">1</text>
+<rect x="742" y="198.5" width="22" height="21" rx="4" fill="#f2eafb" fill-opacity=".15"/>
+<text x="753" y="214.5" class="am-distance am-reverse am-stale" text-anchor="middle">0</text>
+<rect x="647" y="308.5" width="22" height="21" rx="4" fill="#e8f0fa"/>
+<text x="658" y="324.5" class="am-distance am-forward" text-anchor="middle">1</text>
+<rect x="747" y="308.5" width="22" height="21" rx="4" fill="#f2eafb"/>
+<text x="758" y="324.5" class="am-distance am-reverse" text-anchor="middle">0</text>
+<rect x="652" y="380" width="22" height="21" rx="4" fill="#e8f0fa"/>
+<text x="663" y="396" class="am-distance am-forward" text-anchor="middle">1</text>
+<rect x="742" y="380" width="22" height="21" rx="4" fill="#f2eafb"/>
+<text x="753" y="396" class="am-distance am-reverse" text-anchor="middle">0</text>
+<text x="708" y="395" class="am-bridge" text-anchor="middle">cost 2 link</text>
+</g>
+<g class="fragment current-visible am-animation-only" data-fragment-index="6">
+<path d="M102 425C229.89 425 235.11 425 363 425" fill="none" stroke="#245b9c" stroke-width="2" marker-end="url(#am-bfs-forward)"/>
+<path d="M102 425C229.89 425 235.11 353.5 363 353.5" fill="none" stroke="#245b9c" stroke-width="2" marker-end="url(#am-bfs-forward)"/>
+<path d="M426 425C548.01 425 552.99 425 675 425" fill="none" stroke="#245b9c" stroke-width="2" marker-end="url(#am-bfs-forward)"/>
+<path d="M426 353.5C545.56 353.5 550.44 353.5 670 353.5" fill="none" stroke="#245b9c" stroke-width="2" marker-end="url(#am-bfs-forward)"/>
+<path d="M426 353.5C548.01 353.5 552.99 243.5 675 243.5" fill="none" stroke="#245b9c" stroke-width="2" marker-end="url(#am-bfs-forward)"/>
+<path d="M738 425C868.83 425 874.17 425 1005 425" fill="none" stroke="#7748ae" stroke-width="2" marker-end="url(#am-bfs-reverse)"/>
+<path d="M743 353.5C871.38 353.5 876.62 425 1005 425" fill="none" stroke="#7748ae" stroke-width="2" marker-end="url(#am-bfs-reverse)"/>
+<rect x="496" y="160" width="22" height="21" rx="4" fill="#e8f0fa" fill-opacity=".15"/>
+<text x="507" y="176" class="am-distance am-forward am-stale" text-anchor="middle">0</text>
+<rect x="586" y="160" width="22" height="21" rx="4" fill="#f2eafb" fill-opacity=".15"/>
+<text x="597" y="176" class="am-distance am-reverse am-stale" text-anchor="middle">0</text>
+<rect x="340" y="90.5" width="22" height="21" rx="4" fill="#e8f0fa" fill-opacity=".15"/>
+<text x="351" y="106.5" class="am-distance am-forward am-stale" text-anchor="middle">0</text>
+<rect x="330" y="198.5" width="22" height="21" rx="4" fill="#e8f0fa" fill-opacity=".15"/>
+<text x="341" y="214.5" class="am-distance am-forward am-stale" text-anchor="middle">0</text>
+<rect x="440" y="198.5" width="22" height="21" rx="4" fill="#f2eafb" fill-opacity=".15"/>
+<text x="451" y="214.5" class="am-distance am-reverse am-stale" text-anchor="middle">1</text>
+<rect x="340" y="308.5" width="22" height="21" rx="4" fill="#e8f0fa"/>
+<text x="351" y="324.5" class="am-distance am-forward" text-anchor="middle">0</text>
+<rect x="430" y="308.5" width="22" height="21" rx="4" fill="#f2eafb" fill-opacity=".15"/>
+<text x="441" y="324.5" class="am-distance am-reverse am-stale" text-anchor="middle">1</text>
+<rect x="340" y="380" width="22" height="21" rx="4" fill="#e8f0fa"/>
+<text x="351" y="396" class="am-distance am-forward" text-anchor="middle">0</text>
+<rect x="430" y="380" width="22" height="21" rx="4" fill="#f2eafb"/>
+<text x="441" y="396" class="am-distance am-reverse" text-anchor="middle">1</text>
+<text x="396" y="395" class="am-bridge" text-anchor="middle">cost 2 link</text>
+<rect x="642" y="90.5" width="22" height="21" rx="4" fill="#e8f0fa" fill-opacity=".15"/>
+<text x="653" y="106.5" class="am-distance am-forward am-stale" text-anchor="middle">1</text>
+<rect x="752" y="90.5" width="22" height="21" rx="4" fill="#f2eafb" fill-opacity=".15"/>
+<text x="763" y="106.5" class="am-distance am-reverse am-stale" text-anchor="middle">0</text>
+<rect x="652" y="198.5" width="22" height="21" rx="4" fill="#e8f0fa"/>
+<text x="663" y="214.5" class="am-distance am-forward" text-anchor="middle">1</text>
+<rect x="742" y="198.5" width="22" height="21" rx="4" fill="#f2eafb" fill-opacity=".15"/>
+<text x="753" y="214.5" class="am-distance am-reverse am-stale" text-anchor="middle">0</text>
+<rect x="647" y="308.5" width="22" height="21" rx="4" fill="#e8f0fa"/>
+<text x="658" y="324.5" class="am-distance am-forward" text-anchor="middle">1</text>
+<rect x="747" y="308.5" width="22" height="21" rx="4" fill="#f2eafb"/>
+<text x="758" y="324.5" class="am-distance am-reverse" text-anchor="middle">0</text>
+<rect x="652" y="380" width="22" height="21" rx="4" fill="#e8f0fa"/>
+<text x="663" y="396" class="am-distance am-forward" text-anchor="middle">1</text>
+<rect x="742" y="380" width="22" height="21" rx="4" fill="#f2eafb"/>
+<text x="753" y="396" class="am-distance am-reverse" text-anchor="middle">0</text>
+<text x="708" y="395" class="am-bridge" text-anchor="middle">cost 2 link</text>
+</g>
+<g class="fragment" data-fragment-index="7">
+<rect x="496" y="160" width="22" height="21" rx="4" fill="#e8f0fa" fill-opacity=".15"/>
+<text x="507" y="176" class="am-distance am-forward am-stale" text-anchor="middle">0</text>
+<rect x="586" y="160" width="22" height="21" rx="4" fill="#f2eafb" fill-opacity=".15"/>
+<text x="597" y="176" class="am-distance am-reverse am-stale" text-anchor="middle">0</text>
+<rect x="340" y="90.5" width="22" height="21" rx="4" fill="#e8f0fa" fill-opacity=".15"/>
+<text x="351" y="106.5" class="am-distance am-forward am-stale" text-anchor="middle">0</text>
+<rect x="330" y="198.5" width="22" height="21" rx="4" fill="#e8f0fa" fill-opacity=".15"/>
+<text x="341" y="214.5" class="am-distance am-forward am-stale" text-anchor="middle">0</text>
+<rect x="440" y="198.5" width="22" height="21" rx="4" fill="#f2eafb" fill-opacity=".15"/>
+<text x="451" y="214.5" class="am-distance am-reverse am-stale" text-anchor="middle">1</text>
+<rect x="340" y="308.5" width="22" height="21" rx="4" fill="#e8f0fa" fill-opacity=".15"/>
+<text x="351" y="324.5" class="am-distance am-forward am-stale" text-anchor="middle">0</text>
+<rect x="430" y="308.5" width="22" height="21" rx="4" fill="#f2eafb" fill-opacity=".15"/>
+<text x="441" y="324.5" class="am-distance am-reverse am-stale" text-anchor="middle">1</text>
+<rect x="340" y="380" width="22" height="21" rx="4" fill="#e8f0fa" fill-opacity=".15"/>
+<text x="351" y="396" class="am-distance am-forward am-stale" text-anchor="middle">0</text>
+<rect x="430" y="380" width="22" height="21" rx="4" fill="#f2eafb" fill-opacity=".15"/>
+<text x="441" y="396" class="am-distance am-reverse am-stale" text-anchor="middle">1</text>
+<rect x="642" y="90.5" width="22" height="21" rx="4" fill="#e8f0fa" fill-opacity=".15"/>
+<text x="653" y="106.5" class="am-distance am-forward am-stale" text-anchor="middle">1</text>
+<rect x="752" y="90.5" width="22" height="21" rx="4" fill="#f2eafb" fill-opacity=".15"/>
+<text x="763" y="106.5" class="am-distance am-reverse am-stale" text-anchor="middle">0</text>
+<rect x="652" y="198.5" width="22" height="21" rx="4" fill="#e8f0fa" fill-opacity=".15"/>
+<text x="663" y="214.5" class="am-distance am-forward am-stale" text-anchor="middle">1</text>
+<rect x="742" y="198.5" width="22" height="21" rx="4" fill="#f2eafb" fill-opacity=".15"/>
+<text x="753" y="214.5" class="am-distance am-reverse am-stale" text-anchor="middle">0</text>
+<rect x="647" y="308.5" width="22" height="21" rx="4" fill="#e8f0fa" fill-opacity=".15"/>
+<text x="658" y="324.5" class="am-distance am-forward am-stale" text-anchor="middle">1</text>
+<rect x="747" y="308.5" width="22" height="21" rx="4" fill="#f2eafb" fill-opacity=".15"/>
+<text x="758" y="324.5" class="am-distance am-reverse am-stale" text-anchor="middle">0</text>
+<rect x="652" y="380" width="22" height="21" rx="4" fill="#e8f0fa" fill-opacity=".15"/>
+<text x="663" y="396" class="am-distance am-forward am-stale" text-anchor="middle">1</text>
+<rect x="742" y="380" width="22" height="21" rx="4" fill="#f2eafb" fill-opacity=".15"/>
+<text x="753" y="396" class="am-distance am-reverse am-stale" text-anchor="middle">0</text>
+</g>
+<g class="fragment" data-fragment-index="5">
+<rect x="42" y="182" width="60" height="46" rx="5" fill="#f4f5f7" stroke="#ffc107" stroke-width="2"/>
+<text x="72" y="211" class="am-dna am-stale" text-anchor="middle">AAGG</text>
+<rect x="1008" y="182" width="60" height="46" rx="5" fill="#f4f5f7" stroke="#ffc107" stroke-width="2"/>
+<text x="1038" y="211" class="am-dna am-stale" text-anchor="middle">GGGA</text>
+</g>
+<g class="fragment" data-fragment-index="6">
+<path d="M102 425C229.89 425 235.11 425 363 425" fill="none" stroke="#ffc107" stroke-width="3" stroke-linecap="round"/>
+<path d="M426 425C548.01 425 552.99 425 675 425" fill="none" stroke="#ffc107" stroke-width="3" stroke-linecap="round"/>
+<path d="M738 425C868.83 425 874.17 425 1005 425" fill="none" stroke="#ffc107" stroke-width="3" stroke-linecap="round"/>
+<rect x="42" y="402" width="60" height="46" rx="5" fill="#fff0c1" stroke="#ffc107" stroke-width="2"/>
+<text x="72" y="431" class="am-dna" text-anchor="middle">AACG</text>
+<rect x="366" y="402" width="60" height="46" rx="5" fill="#fff0c1" stroke="#ffc107" stroke-width="2"/>
+<text x="396" y="423" class="am-dna" text-anchor="middle">ACGA</text>
+<text x="396" y="441" class="am-traversal" text-anchor="middle">cost 1</text>
+<rect x="678" y="402" width="60" height="46" rx="5" fill="#fff0c1" stroke="#ffc107" stroke-width="2"/>
+<text x="708" y="423" class="am-dna" text-anchor="middle">CGAC</text>
+<text x="708" y="441" class="am-traversal" text-anchor="middle">cost 1</text>
+<rect x="1008" y="402" width="60" height="46" rx="5" fill="#fff0c1" stroke="#ffc107" stroke-width="2"/>
+<text x="1038" y="431" class="am-dna" text-anchor="middle">GACA</text>
+</g>
+  </g>
+</svg>

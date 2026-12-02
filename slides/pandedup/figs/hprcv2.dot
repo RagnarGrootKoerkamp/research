@@ -1,0 +1,38 @@
+digraph hprcv2_k@K@ {
+    graph [rankdir=TB, splines=line, bgcolor="transparent", nodesep=0.95, ranksep=0.50, labelloc=b, label="Wall time / #cores / peak RSS\nAMD EPYC 9684X · 96 cores / 192 threads · 2.55 GHz", fontname="DejaVu Sans", fontsize=10];
+    node [shape=box, style=rounded, fontname="DejaVu Sans", margin="0.10,0.10", fontsize=12, width=2.83333];
+    edge [fontname="DejaVu Sans", fontsize=12, penwidth=2];
+
+    heading [label="k=@K@", shape=plain, fontsize=18, group="spine"];
+    hprcv2 [label="HPRCv2\n466 assemblies", group="spine"];
+    agc [label="AGC archive", group="spine"];
+    dedup [label="Deduped phrases", ordering=out, group="spine"];
+    unitigs [label="Unitigs", figure="hprcv2-tigs/unitig.svg"];
+    eulertigs [label="Eulertigs / optimal simplitigs", figure="hprcv2-tigs/simplitig.svg"];
+    greedytigs [label="Greedy matchtigs", figure="hprcv2-tigs/matchtig.svg"];
+    mss [label="Masked superstring", figure="hprcv2-tigs/masked.svg"];
+
+
+    deacon_index [label="Deacon minimizer index", group="left"];
+    sassy_matches [label="Sassy string matches", group="right"];
+    sshash [label="SSHash", width=1.5];
+
+    { rank=same; deacon_index; sshash; sassy_matches; }
+    { rank=same; unitigs; eulertigs; }
+    { rank=same; greedytigs; mss; }
+
+    heading -> hprcv2 [style=invis];
+    hprcv2 -> agc [label="AGC", color="#475569", fontcolor="#475569"];
+    agc -> dedup [label="pandedup", color="#1d4ed8", fontcolor="#1d4ed8"];
+    dedup -> unitigs [label="GGCAT", color="#087f5b", fontcolor="#087f5b"];
+    dedup -> eulertigs [label="GGCAT", color="#087f5b", fontcolor="#087f5b"];
+    eulertigs -> mss [label="pandedup", color="#1d4ed8", fontcolor="#1d4ed8"];
+    unitigs -> greedytigs [label="pandedup", color="#1d4ed8", fontcolor="#1d4ed8"];
+    eulertigs -> mss [label="KmerCamel", color="#a45100", fontcolor="#a45100"];
+    unitigs -> greedytigs [label="matchtigs", color="#862e9c", fontcolor="#862e9c"];
+
+    hprcv2 -> unitigs [label="GGCAT", weight=0, color="#087f5b", fontcolor="#087f5b"];
+    greedytigs -> deacon_index [label="Deacon index build", color="#0e7490", fontcolor="#0e7490"];
+    greedytigs -> sassy_matches [label="Sassy CPU\nSassy GPU", color="#775500", fontcolor="#775500"];
+    greedytigs -> sshash [color="#475569"];
+}

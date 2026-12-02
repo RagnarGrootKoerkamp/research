@@ -1,16 +1,18 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1560" height="631" viewBox="0 50 1560 631"
      role="img" aria-labelledby="as-title as-desc">
   <title id="as-title">LF-based matching at overlaps of three through zero bases</title>
-  <desc id="as-desc">Eight color-coded simplitigs of length five through ten are indexed in
-  their forward orientation at k equals four. At each shorter overlap, the suffix keys
-  lose their first base. Shading marks the already-sorted suffix ranges sharing
-  that base. Merge the ranges to get the next suffix order. Neutral shading
-  marks input prefixes and base-colored shading marks input suffixes.
+  <desc id="as-desc">Eight simplitigs of length five through ten are listed by prefix
+  in rainbow order at k equals four, using forward orientations. At each shorter overlap, the suffix keys
+  lose their first base. Shading marks the retained bases in each already-sorted
+  suffix range and in the prefix column. During the merge step, lines colored
+  by source range connect each suffix to its next row. Gray shading marks the
+  input prefixes and suffixes.
   Prefix keys lose their last base and keep their order. Crossed-out keys were
   used at a longer overlap. Each cycle shows its original contigs with the
   overlapping prefixes and suffixes highlighted. Dashed outlines mark the cut.
-  Cycle 1 goes from 1 to 2 to 8 and back to 1. Cutting 8 to 1 gives CTTCGgGCGTtaa.
-  Cycle 2 goes from 6 to 4 to 5 to 3 to 7 and back to 6. Cutting 7 to 6 gives
+  Each displayed cycle contig copies the case of its span in the masked output.
+  Cycle 1 goes from 4 to 6 to 5 and back to 4. Cutting 5 to 4 gives CTTCGgGCGTtaa.
+  Cycle 2 goes from 8 to 2 to 1 to 3 to 7 and back to 8. Cutting 7 to 8 gives
   TGCATACaCAGTCACCAATtcCATGatTCTGTttt. The first cut has zero overlap and the
   second has one base of overlap.
   Lowercase marks excluded 4-mer starts.</desc>
@@ -23,544 +25,723 @@
     .as-cycle-dna { font: 18px "DejaVu Sans Mono", monospace; }
     .as-box { fill-opacity: .40; }
     .as-badge { font-size: 19px; font-weight: 700; }
-    .as-used { opacity: .38; }
+    .as-used { opacity: .15; }
     .as-used .as-dna { text-decoration: line-through; }
     .as-match { fill: #fff0c1; }
+    .as-key-match { fill: #ffc107; fill-opacity: .25; }
+    .as-merge-range { fill-opacity: .14; stroke-opacity: .32; }
+    .as-merge-connection { fill: none; stroke-width: 1.5; stroke-opacity: .65; }
     .as-link { fill: none; stroke: #ffc107; stroke-width: 3; stroke-linecap: round; }
     .as-cut { stroke-dasharray: 5 5; }
     .as-cut-end { fill: #fff8e3; stroke: #ffc107; stroke-dasharray: 3 2; }
     .as-overlap { font-size: 20px; fill: #475569; }
     .as-masked { fill: #475569; }
+    .reveal .fragment.semi-fade-out.as-trim.visible, svg:root .as-trim { opacity: .28; }
+    svg:root .as-animation-only { display: none; }
   </style>
   <g class="as-figure">
     <g aria-label="Input simplitigs">
       <text x="117" y="102" class="as-heading">k=4 simplitigs</text>
-      <rect x="19" y="155" width="34" height="26" rx="5" fill="#2366ab" class="as-box"/>
+      <rect x="19" y="155" width="34" height="26" rx="5" fill="#9c2636" class="as-box"/>
       <text x="36" y="175" class="as-badge">1</text>
-      <rect x="65" y="153" width="45" height="30" rx="2" fill="#dce5eb"/>
-      <rect x="95" y="153" width="45" height="30" rx="2" fill="#b54d2b" fill-opacity=".25"/>
-      <text x="66" y="176" style="text-anchor:start" class="as-dna">CTTCG</text>
-      <rect x="19" y="200" width="34" height="26" rx="5" fill="#ab481c" class="as-box"/>
+      <rect x="65" y="153" width="45" height="30" rx="2" fill="#a1adbb" fill-opacity=".30"/>
+      <rect x="155" y="153" width="45" height="30" rx="2" fill="#a1adbb" fill-opacity=".40"/>
+      <text x="66" y="176" class="as-dna" style="text-anchor:start">ACCAATTCC</text>
+      <rect x="19" y="200" width="34" height="26" rx="5" fill="#974214" class="as-box"/>
       <text x="36" y="220" class="as-badge">2</text>
-      <rect x="65" y="198" width="45" height="30" rx="2" fill="#dce5eb"/>
-      <rect x="110" y="198" width="45" height="30" rx="2" fill="#8e4a9d" fill-opacity=".25"/>
-      <text x="66" y="221" style="text-anchor:start" class="as-dna">TCGGGC</text>
-      <rect x="19" y="245" width="34" height="26" rx="5" fill="#128062" class="as-box"/>
+      <rect x="65" y="198" width="45" height="30" rx="2" fill="#a1adbb" fill-opacity=".30"/>
+      <rect x="140" y="198" width="45" height="30" rx="2" fill="#a1adbb" fill-opacity=".40"/>
+      <text x="66" y="221" class="as-dna" style="text-anchor:start">CAGTCACC</text>
+      <rect x="19" y="245" width="34" height="26" rx="5" fill="#785900" class="as-box"/>
       <text x="36" y="265" class="as-badge">3</text>
-      <rect x="65" y="243" width="45" height="30" rx="2" fill="#dce5eb"/>
-      <rect x="125" y="243" width="45" height="30" rx="2" fill="#2c6db1" fill-opacity=".25"/>
-      <text x="66" y="266" style="text-anchor:start" class="as-dna">CATGATT</text>
-      <rect x="19" y="290" width="34" height="26" rx="5" fill="#7b42a6" class="as-box"/>
+      <rect x="65" y="243" width="45" height="30" rx="2" fill="#a1adbb" fill-opacity=".30"/>
+      <rect x="125" y="243" width="45" height="30" rx="2" fill="#a1adbb" fill-opacity=".40"/>
+      <text x="66" y="266" class="as-dna" style="text-anchor:start">CATGATT</text>
+      <rect x="19" y="290" width="34" height="26" rx="5" fill="#236c38" class="as-box"/>
       <text x="36" y="310" class="as-badge">4</text>
-      <rect x="65" y="288" width="45" height="30" rx="2" fill="#dce5eb"/>
-      <rect x="140" y="288" width="45" height="30" rx="2" fill="#2c6db1" fill-opacity=".25"/>
-      <text x="66" y="311" style="text-anchor:start" class="as-dna">CAGTCACC</text>
-      <rect x="19" y="335" width="34" height="26" rx="5" fill="#c03972" class="as-box"/>
+      <rect x="65" y="288" width="45" height="30" rx="2" fill="#a1adbb" fill-opacity=".30"/>
+      <rect x="95" y="288" width="45" height="30" rx="2" fill="#a1adbb" fill-opacity=".40"/>
+      <text x="66" y="311" class="as-dna" style="text-anchor:start">CTTCG</text>
+      <rect x="19" y="335" width="34" height="26" rx="5" fill="#08706c" class="as-box"/>
       <text x="36" y="355" class="as-badge">5</text>
-      <rect x="65" y="333" width="45" height="30" rx="2" fill="#dce5eb"/>
-      <rect x="155" y="333" width="45" height="30" rx="2" fill="#b54d2b" fill-opacity=".25"/>
-      <text x="66" y="356" style="text-anchor:start" class="as-dna">ACCAATTCC</text>
-      <rect x="19" y="380" width="34" height="26" rx="5" fill="#8a6512" class="as-box"/>
+      <rect x="65" y="333" width="45" height="30" rx="2" fill="#a1adbb" fill-opacity=".30"/>
+      <rect x="125" y="333" width="45" height="30" rx="2" fill="#a1adbb" fill-opacity=".40"/>
+      <text x="66" y="356" class="as-dna" style="text-anchor:start">GCGTTAA</text>
+      <rect x="19" y="380" width="34" height="26" rx="5" fill="#235a9e" class="as-box"/>
       <text x="36" y="400" class="as-badge">6</text>
-      <rect x="65" y="378" width="45" height="30" rx="2" fill="#dce5eb"/>
-      <rect x="170" y="378" width="45" height="30" rx="2" fill="#2c6db1" fill-opacity=".25"/>
-      <text x="66" y="401" style="text-anchor:start" class="as-dna">TGCATACACA</text>
-      <rect x="19" y="425" width="34" height="26" rx="5" fill="#007c91" class="as-box"/>
+      <rect x="65" y="378" width="45" height="30" rx="2" fill="#a1adbb" fill-opacity=".30"/>
+      <rect x="110" y="378" width="45" height="30" rx="2" fill="#a1adbb" fill-opacity=".40"/>
+      <text x="66" y="401" class="as-dna" style="text-anchor:start">TCGGGC</text>
+      <rect x="19" y="425" width="34" height="26" rx="5" fill="#4d449d" class="as-box"/>
       <text x="36" y="445" class="as-badge">7</text>
-      <rect x="65" y="423" width="45" height="30" rx="2" fill="#dce5eb"/>
-      <rect x="140" y="423" width="45" height="30" rx="2" fill="#b54d2b" fill-opacity=".25"/>
-      <text x="66" y="446" style="text-anchor:start" class="as-dna">TCTGTTTT</text>
-      <rect x="19" y="470" width="34" height="26" rx="5" fill="#b32f37" class="as-box"/>
+      <rect x="65" y="423" width="45" height="30" rx="2" fill="#a1adbb" fill-opacity=".30"/>
+      <rect x="140" y="423" width="45" height="30" rx="2" fill="#a1adbb" fill-opacity=".40"/>
+      <text x="66" y="446" class="as-dna" style="text-anchor:start">TCTGTTTT</text>
+      <rect x="19" y="470" width="34" height="26" rx="5" fill="#803987" class="as-box"/>
       <text x="36" y="490" class="as-badge">8</text>
-      <rect x="65" y="468" width="45" height="30" rx="2" fill="#dce5eb"/>
-      <rect x="125" y="468" width="45" height="30" rx="2" fill="#b54d2b" fill-opacity=".25"/>
-      <text x="66" y="491" style="text-anchor:start" class="as-dna">GCGTTAA</text>
+      <rect x="65" y="468" width="45" height="30" rx="2" fill="#a1adbb" fill-opacity=".30"/>
+      <rect x="170" y="468" width="45" height="30" rx="2" fill="#a1adbb" fill-opacity=".40"/>
+      <text x="66" y="491" class="as-dna" style="text-anchor:start">TGCATACACA</text>
     </g>
-    <path d="M230 82V485" fill="none" stroke="#dce5eb" stroke-width="2"/>
-    <g transform="translate(246 0)" aria-label="Overlap 3">
+    <g class="fragment" data-fragment-index="0">
+      <path d="M230 82V485" fill="none" stroke="#dce5eb" stroke-width="2"/>
+    </g>
+    <g transform="translate(246 0)" aria-label="Overlap 3" class="fragment" data-fragment-index="0">
       <text x="106" y="102" class="as-heading">Overlap 3</text>
       <text x="55" y="132" class="as-label">Suffixes</text>
       <text x="157" y="132" class="as-label">Prefixes</text>
-      <text x="279" y="106" class="as-note">Merge-sort</text>
-      <text x="279" y="127" class="as-note">shaded ranges</text>
-      <g aria-label="Sorted suffix ranges by first base">
-        <rect x="-7" y="150" width="89" height="126" rx="4" fill="#2c6db1" fill-opacity=".12" aria-label="A"/>
-        <rect x="-7" y="285" width="89" height="36" rx="4" fill="#8e4a9d" fill-opacity=".12" aria-label="G"/>
-        <rect x="-7" y="330" width="89" height="171" rx="4" fill="#b54d2b" fill-opacity=".12" aria-label="T"/>
+      <g class="fragment current-visible as-animation-only" data-fragment-index="3">
+        <text x="279" y="116" class="as-note">Merge-sort</text>
+        <g aria-label="Suffix positions before and after merging">
+          <path d="M75.5 181 Q75.5 189 83.5 189 H220 C270 189 306 213 349 213" stroke="#2c6db1" aria-label="Simplitig 8" class="as-merge-connection"/>
+          <path d="M75.5 226 Q75.5 234 83.5 234 H220 C270 234 306 258 349 258" stroke="#2c6db1" aria-label="Simplitig 2" class="as-merge-connection"/>
+          <path d="M75.5 271 Q75.5 279 83.5 279 H220 C270 279 306 438 349 438" stroke="#2c6db1" aria-label="Simplitig 3" class="as-merge-connection"/>
+          <path d="M75.5 316 Q75.5 324 83.5 324 H220 C270 324 306 393 349 393" stroke="#8e4a9d" aria-label="Simplitig 6" class="as-merge-connection"/>
+          <path d="M75.5 361 Q75.5 369 83.5 369 H220 C270 369 306 168 349 168" stroke="#b54d2b" aria-label="Simplitig 5" class="as-merge-connection"/>
+          <path d="M75.5 406 Q75.5 414 83.5 414 H220 C270 414 306 303 349 303" stroke="#b54d2b" aria-label="Simplitig 1" class="as-merge-connection"/>
+          <path d="M75.5 451 Q75.5 459 83.5 459 H220 C270 459 306 348 349 348" stroke="#b54d2b" aria-label="Simplitig 4" class="as-merge-connection"/>
+          <path d="M75.5 496 Q75.5 504 83.5 504 H220 C270 504 306 483 349 483" stroke="#b54d2b" aria-label="Simplitig 7" class="as-merge-connection"/>
+        </g>
       </g>
-      <g aria-label="Links from free suffixes to equal free prefixes" class="as-link">
-        <path d="M84 213 C101 213 111 168 128 168"/>
-        <path d="M84 438 C101 438 111 393 128 393"/>
+      <g class="fragment as-animation-only" data-fragment-index="2">
+        <g class="fragment fade-out" data-fragment-index="4">
+          <g aria-label="Sorted suffix ranges by first base">
+            <rect x="46.5" y="150" width="32" height="126" rx="2" fill="#2c6db1" stroke="#2c6db1" aria-label="A" class="as-merge-range"/>
+            <rect x="46.5" y="285" width="32" height="36" rx="2" fill="#8e4a9d" stroke="#8e4a9d" aria-label="G" class="as-merge-range"/>
+            <rect x="46.5" y="330" width="32" height="171" rx="2" fill="#b54d2b" stroke="#b54d2b" aria-label="T" class="as-merge-range"/>
+          </g>
+          <rect x="133.5" y="150" width="32" height="351" rx="2" fill="#64748b" stroke="#64748b" aria-label="Retained prefix bases" class="as-merge-range"/>
+        </g>
+      </g>
+      <g class="fragment" data-fragment-index="1">
+        <g aria-label="Links from free suffixes to equal free prefixes" class="as-link">
+          <path d="M84 213 C101 213 111 168 128 168"/>
+          <path d="M84 438 C101 438 111 393 128 393"/>
+        </g>
       </g>
       <g aria-label="Sorted suffix keys">
         <g>
-          <rect x="-3" y="155" width="34" height="26" rx="5" fill="#8a6512" class="as-box"/>
-          <text x="14" y="175" class="as-badge">6</text>
+          <rect x="-3" y="155" width="34" height="26" rx="5" fill="#803987" class="as-box"/>
+          <text x="14" y="175" class="as-badge">8</text>
           <text x="55" y="176" class="as-dna">ACA</text>
         </g>
         <g>
-          <rect x="-3" y="200" width="34" height="26" rx="5" fill="#7b42a6" class="as-box"/>
-          <text x="14" y="220" class="as-badge">4</text>
-          <rect x="29" y="200" width="52" height="26" rx="5" class="as-match"/>
+          <rect x="-3" y="200" width="34" height="26" rx="5" fill="#974214" class="as-box"/>
+          <text x="14" y="220" class="as-badge">2</text>
+          <g class="fragment" data-fragment-index="1">
+            <rect x="29" y="200" width="52" height="26" rx="5" class="as-key-match"/>
+          </g>
           <text x="55" y="221" class="as-dna">ACC</text>
         </g>
         <g>
-          <rect x="-3" y="245" width="34" height="26" rx="5" fill="#128062" class="as-box"/>
+          <rect x="-3" y="245" width="34" height="26" rx="5" fill="#785900" class="as-box"/>
           <text x="14" y="265" class="as-badge">3</text>
           <text x="55" y="266" class="as-dna">ATT</text>
         </g>
         <g>
-          <rect x="-3" y="290" width="34" height="26" rx="5" fill="#ab481c" class="as-box"/>
-          <text x="14" y="310" class="as-badge">2</text>
+          <rect x="-3" y="290" width="34" height="26" rx="5" fill="#235a9e" class="as-box"/>
+          <text x="14" y="310" class="as-badge">6</text>
           <text x="55" y="311" class="as-dna">GGC</text>
         </g>
         <g>
-          <rect x="-3" y="335" width="34" height="26" rx="5" fill="#b32f37" class="as-box"/>
-          <text x="14" y="355" class="as-badge">8</text>
+          <rect x="-3" y="335" width="34" height="26" rx="5" fill="#08706c" class="as-box"/>
+          <text x="14" y="355" class="as-badge">5</text>
           <text x="55" y="356" class="as-dna">TAA</text>
         </g>
         <g>
-          <rect x="-3" y="380" width="34" height="26" rx="5" fill="#c03972" class="as-box"/>
-          <text x="14" y="400" class="as-badge">5</text>
+          <rect x="-3" y="380" width="34" height="26" rx="5" fill="#9c2636" class="as-box"/>
+          <text x="14" y="400" class="as-badge">1</text>
           <text x="55" y="401" class="as-dna">TCC</text>
         </g>
         <g>
-          <rect x="-3" y="425" width="34" height="26" rx="5" fill="#2366ab" class="as-box"/>
-          <text x="14" y="445" class="as-badge">1</text>
-          <rect x="29" y="425" width="52" height="26" rx="5" class="as-match"/>
+          <rect x="-3" y="425" width="34" height="26" rx="5" fill="#236c38" class="as-box"/>
+          <text x="14" y="445" class="as-badge">4</text>
+          <g class="fragment" data-fragment-index="1">
+            <rect x="29" y="425" width="52" height="26" rx="5" class="as-key-match"/>
+          </g>
           <text x="55" y="446" class="as-dna">TCG</text>
         </g>
         <g>
-          <rect x="-3" y="470" width="34" height="26" rx="5" fill="#007c91" class="as-box"/>
+          <rect x="-3" y="470" width="34" height="26" rx="5" fill="#4d449d" class="as-box"/>
           <text x="14" y="490" class="as-badge">7</text>
           <text x="55" y="491" class="as-dna">TTT</text>
         </g>
       </g>
       <g aria-label="Sorted prefix keys">
         <g>
-          <rect x="181" y="155" width="34" height="26" rx="5" fill="#c03972" class="as-box"/>
-          <text x="198" y="175" class="as-badge">5</text>
-          <rect x="131" y="155" width="52" height="26" rx="5" class="as-match"/>
+          <rect x="181" y="155" width="34" height="26" rx="5" fill="#9c2636" class="as-box"/>
+          <text x="198" y="175" class="as-badge">1</text>
+          <g class="fragment" data-fragment-index="1">
+            <rect x="131" y="155" width="52" height="26" rx="5" class="as-key-match"/>
+          </g>
           <text x="157" y="176" class="as-dna">ACC</text>
         </g>
         <g>
-          <rect x="181" y="200" width="34" height="26" rx="5" fill="#7b42a6" class="as-box"/>
-          <text x="198" y="220" class="as-badge">4</text>
+          <rect x="181" y="200" width="34" height="26" rx="5" fill="#974214" class="as-box"/>
+          <text x="198" y="220" class="as-badge">2</text>
           <text x="157" y="221" class="as-dna">CAG</text>
         </g>
         <g>
-          <rect x="181" y="245" width="34" height="26" rx="5" fill="#128062" class="as-box"/>
+          <rect x="181" y="245" width="34" height="26" rx="5" fill="#785900" class="as-box"/>
           <text x="198" y="265" class="as-badge">3</text>
           <text x="157" y="266" class="as-dna">CAT</text>
         </g>
         <g>
-          <rect x="181" y="290" width="34" height="26" rx="5" fill="#2366ab" class="as-box"/>
-          <text x="198" y="310" class="as-badge">1</text>
+          <rect x="181" y="290" width="34" height="26" rx="5" fill="#236c38" class="as-box"/>
+          <text x="198" y="310" class="as-badge">4</text>
           <text x="157" y="311" class="as-dna">CTT</text>
         </g>
         <g>
-          <rect x="181" y="335" width="34" height="26" rx="5" fill="#b32f37" class="as-box"/>
-          <text x="198" y="355" class="as-badge">8</text>
+          <rect x="181" y="335" width="34" height="26" rx="5" fill="#08706c" class="as-box"/>
+          <text x="198" y="355" class="as-badge">5</text>
           <text x="157" y="356" class="as-dna">GCG</text>
         </g>
         <g>
-          <rect x="181" y="380" width="34" height="26" rx="5" fill="#ab481c" class="as-box"/>
-          <text x="198" y="400" class="as-badge">2</text>
-          <rect x="131" y="380" width="52" height="26" rx="5" class="as-match"/>
+          <rect x="181" y="380" width="34" height="26" rx="5" fill="#235a9e" class="as-box"/>
+          <text x="198" y="400" class="as-badge">6</text>
+          <g class="fragment" data-fragment-index="1">
+            <rect x="131" y="380" width="52" height="26" rx="5" class="as-key-match"/>
+          </g>
           <text x="157" y="401" class="as-dna">TCG</text>
         </g>
         <g>
-          <rect x="181" y="425" width="34" height="26" rx="5" fill="#007c91" class="as-box"/>
+          <rect x="181" y="425" width="34" height="26" rx="5" fill="#4d449d" class="as-box"/>
           <text x="198" y="445" class="as-badge">7</text>
           <text x="157" y="446" class="as-dna">TCT</text>
         </g>
         <g>
-          <rect x="181" y="470" width="34" height="26" rx="5" fill="#8a6512" class="as-box"/>
-          <text x="198" y="490" class="as-badge">6</text>
+          <rect x="181" y="470" width="34" height="26" rx="5" fill="#803987" class="as-box"/>
+          <text x="198" y="490" class="as-badge">8</text>
           <text x="157" y="491" class="as-dna">TGC</text>
         </g>
       </g>
     </g>
-    <g transform="translate(600 0)" aria-label="Overlap 2">
+    <g transform="translate(600 0)" aria-label="Overlap 2" class="fragment" data-fragment-index="3">
       <text x="106" y="102" class="as-heading">Overlap 2</text>
       <text x="55" y="132" class="as-label">Suffixes</text>
       <text x="157" y="132" class="as-label">Prefixes</text>
-      <text x="157" y="151" class="as-note">same order</text>
-      <text x="279" y="106" class="as-note">Merge-sort</text>
-      <text x="279" y="127" class="as-note">shaded ranges</text>
-      <g aria-label="Sorted suffix ranges by first base">
-        <rect x="-7" y="150" width="89" height="36" rx="4" fill="#2c6db1" fill-opacity=".12" aria-label="A"/>
-        <rect x="-7" y="195" width="89" height="171" rx="4" fill="#07816d" fill-opacity=".12" aria-label="C"/>
-        <rect x="-7" y="375" width="89" height="36" rx="4" fill="#8e4a9d" fill-opacity=".12" aria-label="G"/>
-        <rect x="-7" y="420" width="89" height="81" rx="4" fill="#b54d2b" fill-opacity=".12" aria-label="T"/>
+      <g class="fragment current-visible as-animation-only" data-fragment-index="6">
+        <text x="279" y="116" class="as-note">Merge-sort</text>
+        <g aria-label="Suffix positions before and after merging">
+          <path d="M68 181 Q68 189 76 189 H220 C270 189 306 168 349 168" stroke="#2c6db1" aria-label="Simplitig 5" class="as-merge-connection"/>
+          <path d="M68 226 Q68 234 76 234 H220 C270 234 306 213 349 213" stroke="#07816d" aria-label="Simplitig 8" class="as-merge-connection"/>
+          <path d="M68 271 Q68 279 76 279 H220 C270 279 306 258 349 258" stroke="#07816d" aria-label="Simplitig 2" class="as-merge-connection"/>
+          <path d="M68 316 Q68 324 76 324 H220 C270 324 306 303 349 303" stroke="#07816d" aria-label="Simplitig 1" class="as-merge-connection"/>
+          <path d="M68 361 Q68 369 76 369 H220 C270 369 306 393 349 393" stroke="#07816d" aria-label="Simplitig 4" class="as-merge-connection"/>
+          <path d="M68 406 Q68 414 76 414 H220 C270 414 306 348 349 348" stroke="#8e4a9d" aria-label="Simplitig 6" class="as-merge-connection"/>
+          <path d="M68 451 Q68 459 76 459 H220 C270 459 306 438 349 438" stroke="#b54d2b" aria-label="Simplitig 3" class="as-merge-connection"/>
+          <path d="M68 496 Q68 504 76 504 H220 C270 504 306 483 349 483" stroke="#b54d2b" aria-label="Simplitig 7" class="as-merge-connection"/>
+        </g>
       </g>
-      <g aria-label="Links from free suffixes to equal free prefixes" class="as-link">
-        <path d="M84 213 C101 213 111 213 128 213"/>
-        <path d="M84 393 C101 393 111 348 128 348"/>
+      <g class="fragment as-animation-only" data-fragment-index="5">
+        <g class="fragment fade-out" data-fragment-index="7">
+          <g aria-label="Sorted suffix ranges by first base">
+            <rect x="54.0" y="150" width="17" height="36" rx="2" fill="#2c6db1" stroke="#2c6db1" aria-label="A" class="as-merge-range"/>
+            <rect x="54.0" y="195" width="17" height="171" rx="2" fill="#07816d" stroke="#07816d" aria-label="C" class="as-merge-range"/>
+            <rect x="54.0" y="375" width="17" height="36" rx="2" fill="#8e4a9d" stroke="#8e4a9d" aria-label="G" class="as-merge-range"/>
+            <rect x="54.0" y="420" width="17" height="81" rx="2" fill="#b54d2b" stroke="#b54d2b" aria-label="T" class="as-merge-range"/>
+          </g>
+          <rect x="141.0" y="150" width="17" height="351" rx="2" fill="#64748b" stroke="#64748b" aria-label="Retained prefix bases" class="as-merge-range"/>
+        </g>
+      </g>
+      <g class="fragment" data-fragment-index="4">
+        <g aria-label="Links from free suffixes to equal free prefixes" class="as-link">
+          <path d="M84 213 C101 213 111 213 128 213"/>
+          <path d="M84 393 C101 393 111 348 128 348"/>
+        </g>
       </g>
       <g aria-label="Sorted suffix keys">
         <g>
-          <rect x="-3" y="155" width="34" height="26" rx="5" fill="#b32f37" class="as-box"/>
-          <text x="14" y="175" class="as-badge">8</text>
+          <rect x="-3" y="155" width="34" height="26" rx="5" fill="#08706c" class="as-box"/>
+          <text x="14" y="175" class="as-badge">5</text>
           <text x="55" y="176" class="as-dna">AA</text>
         </g>
         <g>
-          <rect x="-3" y="200" width="34" height="26" rx="5" fill="#8a6512" class="as-box"/>
-          <text x="14" y="220" class="as-badge">6</text>
-          <rect x="29" y="200" width="52" height="26" rx="5" class="as-match"/>
+          <rect x="-3" y="200" width="34" height="26" rx="5" fill="#803987" class="as-box"/>
+          <text x="14" y="220" class="as-badge">8</text>
+          <g class="fragment" data-fragment-index="4">
+            <rect x="29" y="200" width="52" height="26" rx="5" class="as-key-match"/>
+          </g>
           <text x="55" y="221" class="as-dna">CA</text>
         </g>
         <g class="as-used">
-          <rect x="-3" y="245" width="34" height="26" rx="5" fill="#7b42a6" class="as-box"/>
-          <text x="14" y="265" class="as-badge">4</text>
+          <rect x="-3" y="245" width="34" height="26" rx="5" fill="#974214" class="as-box"/>
+          <text x="14" y="265" class="as-badge">2</text>
           <text x="55" y="266" class="as-dna">CC</text>
         </g>
         <g>
-          <rect x="-3" y="290" width="34" height="26" rx="5" fill="#c03972" class="as-box"/>
-          <text x="14" y="310" class="as-badge">5</text>
+          <rect x="-3" y="290" width="34" height="26" rx="5" fill="#9c2636" class="as-box"/>
+          <text x="14" y="310" class="as-badge">1</text>
           <text x="55" y="311" class="as-dna">CC</text>
         </g>
         <g class="as-used">
-          <rect x="-3" y="335" width="34" height="26" rx="5" fill="#2366ab" class="as-box"/>
-          <text x="14" y="355" class="as-badge">1</text>
+          <rect x="-3" y="335" width="34" height="26" rx="5" fill="#236c38" class="as-box"/>
+          <text x="14" y="355" class="as-badge">4</text>
           <text x="55" y="356" class="as-dna">CG</text>
         </g>
         <g>
-          <rect x="-3" y="380" width="34" height="26" rx="5" fill="#ab481c" class="as-box"/>
-          <text x="14" y="400" class="as-badge">2</text>
-          <rect x="29" y="380" width="52" height="26" rx="5" class="as-match"/>
+          <rect x="-3" y="380" width="34" height="26" rx="5" fill="#235a9e" class="as-box"/>
+          <text x="14" y="400" class="as-badge">6</text>
+          <g class="fragment" data-fragment-index="4">
+            <rect x="29" y="380" width="52" height="26" rx="5" class="as-key-match"/>
+          </g>
           <text x="55" y="401" class="as-dna">GC</text>
         </g>
         <g>
-          <rect x="-3" y="425" width="34" height="26" rx="5" fill="#128062" class="as-box"/>
+          <rect x="-3" y="425" width="34" height="26" rx="5" fill="#785900" class="as-box"/>
           <text x="14" y="445" class="as-badge">3</text>
           <text x="55" y="446" class="as-dna">TT</text>
         </g>
         <g>
-          <rect x="-3" y="470" width="34" height="26" rx="5" fill="#007c91" class="as-box"/>
+          <rect x="-3" y="470" width="34" height="26" rx="5" fill="#4d449d" class="as-box"/>
           <text x="14" y="490" class="as-badge">7</text>
           <text x="55" y="491" class="as-dna">TT</text>
         </g>
       </g>
       <g aria-label="Sorted prefix keys">
         <g class="as-used">
-          <rect x="181" y="155" width="34" height="26" rx="5" fill="#c03972" class="as-box"/>
-          <text x="198" y="175" class="as-badge">5</text>
+          <rect x="181" y="155" width="34" height="26" rx="5" fill="#9c2636" class="as-box"/>
+          <text x="198" y="175" class="as-badge">1</text>
           <text x="157" y="176" class="as-dna">AC</text>
         </g>
         <g>
-          <rect x="181" y="200" width="34" height="26" rx="5" fill="#7b42a6" class="as-box"/>
-          <text x="198" y="220" class="as-badge">4</text>
-          <rect x="131" y="200" width="52" height="26" rx="5" class="as-match"/>
+          <rect x="181" y="200" width="34" height="26" rx="5" fill="#974214" class="as-box"/>
+          <text x="198" y="220" class="as-badge">2</text>
+          <g class="fragment" data-fragment-index="4">
+            <rect x="131" y="200" width="52" height="26" rx="5" class="as-key-match"/>
+          </g>
           <text x="157" y="221" class="as-dna">CA</text>
         </g>
         <g>
-          <rect x="181" y="245" width="34" height="26" rx="5" fill="#128062" class="as-box"/>
+          <rect x="181" y="245" width="34" height="26" rx="5" fill="#785900" class="as-box"/>
           <text x="198" y="265" class="as-badge">3</text>
           <text x="157" y="266" class="as-dna">CA</text>
         </g>
         <g>
-          <rect x="181" y="290" width="34" height="26" rx="5" fill="#2366ab" class="as-box"/>
-          <text x="198" y="310" class="as-badge">1</text>
+          <rect x="181" y="290" width="34" height="26" rx="5" fill="#236c38" class="as-box"/>
+          <text x="198" y="310" class="as-badge">4</text>
           <text x="157" y="311" class="as-dna">CT</text>
         </g>
         <g>
-          <rect x="181" y="335" width="34" height="26" rx="5" fill="#b32f37" class="as-box"/>
-          <text x="198" y="355" class="as-badge">8</text>
-          <rect x="131" y="335" width="52" height="26" rx="5" class="as-match"/>
+          <rect x="181" y="335" width="34" height="26" rx="5" fill="#08706c" class="as-box"/>
+          <text x="198" y="355" class="as-badge">5</text>
+          <g class="fragment" data-fragment-index="4">
+            <rect x="131" y="335" width="52" height="26" rx="5" class="as-key-match"/>
+          </g>
           <text x="157" y="356" class="as-dna">GC</text>
         </g>
         <g class="as-used">
-          <rect x="181" y="380" width="34" height="26" rx="5" fill="#ab481c" class="as-box"/>
-          <text x="198" y="400" class="as-badge">2</text>
+          <rect x="181" y="380" width="34" height="26" rx="5" fill="#235a9e" class="as-box"/>
+          <text x="198" y="400" class="as-badge">6</text>
           <text x="157" y="401" class="as-dna">TC</text>
         </g>
         <g>
-          <rect x="181" y="425" width="34" height="26" rx="5" fill="#007c91" class="as-box"/>
+          <rect x="181" y="425" width="34" height="26" rx="5" fill="#4d449d" class="as-box"/>
           <text x="198" y="445" class="as-badge">7</text>
           <text x="157" y="446" class="as-dna">TC</text>
         </g>
         <g>
-          <rect x="181" y="470" width="34" height="26" rx="5" fill="#8a6512" class="as-box"/>
-          <text x="198" y="490" class="as-badge">6</text>
+          <rect x="181" y="470" width="34" height="26" rx="5" fill="#803987" class="as-box"/>
+          <text x="198" y="490" class="as-badge">8</text>
           <text x="157" y="491" class="as-dna">TG</text>
         </g>
       </g>
     </g>
-    <g transform="translate(954 0)" aria-label="Overlap 1">
+    <g transform="translate(954 0)" aria-label="Overlap 1" class="fragment" data-fragment-index="6">
       <text x="106" y="102" class="as-heading">Overlap 1</text>
       <text x="55" y="132" class="as-label">Suffixes</text>
       <text x="157" y="132" class="as-label">Prefixes</text>
-      <text x="157" y="151" class="as-note">same order</text>
-      <text x="279" y="106" class="as-note">Merge-sort</text>
-      <text x="279" y="127" class="as-note">shaded ranges</text>
-      <g aria-label="Sorted suffix ranges by first base">
-        <rect x="-7" y="150" width="89" height="81" rx="4" fill="#2c6db1" fill-opacity=".12" aria-label="A"/>
-        <rect x="-7" y="240" width="89" height="126" rx="4" fill="#07816d" fill-opacity=".12" aria-label="C"/>
-        <rect x="-7" y="375" width="89" height="36" rx="4" fill="#8e4a9d" fill-opacity=".12" aria-label="G"/>
-        <rect x="-7" y="420" width="89" height="81" rx="4" fill="#b54d2b" fill-opacity=".12" aria-label="T"/>
-      </g>
-      <g aria-label="Links from free suffixes to equal free prefixes" class="as-link">
-        <path d="M84 303 C101 303 111 258 128 258"/>
-        <path d="M84 438 C101 438 111 438 128 438"/>
-        <path d="M84 483 C101 483 111 483 128 483"/>
+      <g class="fragment" data-fragment-index="7">
+        <g aria-label="Links from free suffixes to equal free prefixes" class="as-link">
+          <path d="M84 303 C101 303 111 258 128 258"/>
+          <path d="M84 438 C101 438 111 438 128 438"/>
+          <path d="M84 483 C101 483 111 483 128 483"/>
+        </g>
       </g>
       <g aria-label="Sorted suffix keys">
         <g>
-          <rect x="-3" y="155" width="34" height="26" rx="5" fill="#b32f37" class="as-box"/>
-          <text x="14" y="175" class="as-badge">8</text>
+          <rect x="-3" y="155" width="34" height="26" rx="5" fill="#08706c" class="as-box"/>
+          <text x="14" y="175" class="as-badge">5</text>
           <text x="55" y="176" class="as-dna">A</text>
         </g>
         <g class="as-used">
-          <rect x="-3" y="200" width="34" height="26" rx="5" fill="#8a6512" class="as-box"/>
-          <text x="14" y="220" class="as-badge">6</text>
+          <rect x="-3" y="200" width="34" height="26" rx="5" fill="#803987" class="as-box"/>
+          <text x="14" y="220" class="as-badge">8</text>
           <text x="55" y="221" class="as-dna">A</text>
         </g>
         <g class="as-used">
-          <rect x="-3" y="245" width="34" height="26" rx="5" fill="#7b42a6" class="as-box"/>
-          <text x="14" y="265" class="as-badge">4</text>
+          <rect x="-3" y="245" width="34" height="26" rx="5" fill="#974214" class="as-box"/>
+          <text x="14" y="265" class="as-badge">2</text>
           <text x="55" y="266" class="as-dna">C</text>
         </g>
         <g>
-          <rect x="-3" y="290" width="34" height="26" rx="5" fill="#c03972" class="as-box"/>
-          <text x="14" y="310" class="as-badge">5</text>
-          <rect x="29" y="290" width="52" height="26" rx="5" class="as-match"/>
+          <rect x="-3" y="290" width="34" height="26" rx="5" fill="#9c2636" class="as-box"/>
+          <text x="14" y="310" class="as-badge">1</text>
+          <g class="fragment" data-fragment-index="7">
+            <rect x="29" y="290" width="52" height="26" rx="5" class="as-key-match"/>
+          </g>
           <text x="55" y="311" class="as-dna">C</text>
         </g>
         <g class="as-used">
-          <rect x="-3" y="335" width="34" height="26" rx="5" fill="#ab481c" class="as-box"/>
-          <text x="14" y="355" class="as-badge">2</text>
+          <rect x="-3" y="335" width="34" height="26" rx="5" fill="#235a9e" class="as-box"/>
+          <text x="14" y="355" class="as-badge">6</text>
           <text x="55" y="356" class="as-dna">C</text>
         </g>
         <g class="as-used">
-          <rect x="-3" y="380" width="34" height="26" rx="5" fill="#2366ab" class="as-box"/>
-          <text x="14" y="400" class="as-badge">1</text>
+          <rect x="-3" y="380" width="34" height="26" rx="5" fill="#236c38" class="as-box"/>
+          <text x="14" y="400" class="as-badge">4</text>
           <text x="55" y="401" class="as-dna">G</text>
         </g>
         <g>
-          <rect x="-3" y="425" width="34" height="26" rx="5" fill="#128062" class="as-box"/>
+          <rect x="-3" y="425" width="34" height="26" rx="5" fill="#785900" class="as-box"/>
           <text x="14" y="445" class="as-badge">3</text>
-          <rect x="29" y="425" width="52" height="26" rx="5" class="as-match"/>
+          <g class="fragment" data-fragment-index="7">
+            <rect x="29" y="425" width="52" height="26" rx="5" class="as-key-match"/>
+          </g>
           <text x="55" y="446" class="as-dna">T</text>
         </g>
         <g>
-          <rect x="-3" y="470" width="34" height="26" rx="5" fill="#007c91" class="as-box"/>
+          <rect x="-3" y="470" width="34" height="26" rx="5" fill="#4d449d" class="as-box"/>
           <text x="14" y="490" class="as-badge">7</text>
-          <rect x="29" y="470" width="52" height="26" rx="5" class="as-match"/>
+          <g class="fragment" data-fragment-index="7">
+            <rect x="29" y="470" width="52" height="26" rx="5" class="as-key-match"/>
+          </g>
           <text x="55" y="491" class="as-dna">T</text>
         </g>
       </g>
       <g aria-label="Sorted prefix keys">
         <g class="as-used">
-          <rect x="181" y="155" width="34" height="26" rx="5" fill="#c03972" class="as-box"/>
-          <text x="198" y="175" class="as-badge">5</text>
+          <rect x="181" y="155" width="34" height="26" rx="5" fill="#9c2636" class="as-box"/>
+          <text x="198" y="175" class="as-badge">1</text>
           <text x="157" y="176" class="as-dna">A</text>
         </g>
         <g class="as-used">
-          <rect x="181" y="200" width="34" height="26" rx="5" fill="#7b42a6" class="as-box"/>
-          <text x="198" y="220" class="as-badge">4</text>
+          <rect x="181" y="200" width="34" height="26" rx="5" fill="#974214" class="as-box"/>
+          <text x="198" y="220" class="as-badge">2</text>
           <text x="157" y="221" class="as-dna">C</text>
         </g>
         <g>
-          <rect x="181" y="245" width="34" height="26" rx="5" fill="#128062" class="as-box"/>
+          <rect x="181" y="245" width="34" height="26" rx="5" fill="#785900" class="as-box"/>
           <text x="198" y="265" class="as-badge">3</text>
-          <rect x="131" y="245" width="52" height="26" rx="5" class="as-match"/>
+          <g class="fragment" data-fragment-index="7">
+            <rect x="131" y="245" width="52" height="26" rx="5" class="as-key-match"/>
+          </g>
           <text x="157" y="266" class="as-dna">C</text>
         </g>
         <g>
-          <rect x="181" y="290" width="34" height="26" rx="5" fill="#2366ab" class="as-box"/>
-          <text x="198" y="310" class="as-badge">1</text>
+          <rect x="181" y="290" width="34" height="26" rx="5" fill="#236c38" class="as-box"/>
+          <text x="198" y="310" class="as-badge">4</text>
           <text x="157" y="311" class="as-dna">C</text>
         </g>
         <g class="as-used">
-          <rect x="181" y="335" width="34" height="26" rx="5" fill="#b32f37" class="as-box"/>
-          <text x="198" y="355" class="as-badge">8</text>
+          <rect x="181" y="335" width="34" height="26" rx="5" fill="#08706c" class="as-box"/>
+          <text x="198" y="355" class="as-badge">5</text>
           <text x="157" y="356" class="as-dna">G</text>
         </g>
         <g class="as-used">
-          <rect x="181" y="380" width="34" height="26" rx="5" fill="#ab481c" class="as-box"/>
-          <text x="198" y="400" class="as-badge">2</text>
+          <rect x="181" y="380" width="34" height="26" rx="5" fill="#235a9e" class="as-box"/>
+          <text x="198" y="400" class="as-badge">6</text>
           <text x="157" y="401" class="as-dna">T</text>
         </g>
         <g>
-          <rect x="181" y="425" width="34" height="26" rx="5" fill="#007c91" class="as-box"/>
+          <rect x="181" y="425" width="34" height="26" rx="5" fill="#4d449d" class="as-box"/>
           <text x="198" y="445" class="as-badge">7</text>
-          <rect x="131" y="425" width="52" height="26" rx="5" class="as-match"/>
+          <g class="fragment" data-fragment-index="7">
+            <rect x="131" y="425" width="52" height="26" rx="5" class="as-key-match"/>
+          </g>
           <text x="157" y="446" class="as-dna">T</text>
         </g>
         <g>
-          <rect x="181" y="470" width="34" height="26" rx="5" fill="#8a6512" class="as-box"/>
-          <text x="198" y="490" class="as-badge">6</text>
-          <rect x="131" y="470" width="52" height="26" rx="5" class="as-match"/>
+          <rect x="181" y="470" width="34" height="26" rx="5" fill="#803987" class="as-box"/>
+          <text x="198" y="490" class="as-badge">8</text>
+          <g class="fragment" data-fragment-index="7">
+            <rect x="131" y="470" width="52" height="26" rx="5" class="as-key-match"/>
+          </g>
           <text x="157" y="491" class="as-dna">T</text>
         </g>
       </g>
     </g>
-    <g transform="translate(1308 0)" aria-label="Overlap 0">
+    <g transform="translate(1308 0)" aria-label="Overlap 0" class="fragment" data-fragment-index="8">
       <text x="106" y="102" class="as-heading">Overlap 0</text>
       <text x="55" y="132" class="as-label">Suffixes</text>
       <text x="157" y="132" class="as-label">Prefixes</text>
-      <text x="157" y="151" class="as-note">same order</text>
-      <g aria-label="Links from free suffixes to equal free prefixes" class="as-link">
-        <path d="M84 168 C101 168 111 303 128 303"/>
+      <g class="fragment" data-fragment-index="8">
+        <g aria-label="Links from free suffixes to equal free prefixes" class="as-link">
+          <path d="M84 168 C101 168 111 303 128 303"/>
+        </g>
       </g>
       <g aria-label="Sorted suffix keys">
         <g>
-          <rect x="-3" y="155" width="34" height="26" rx="5" fill="#b32f37" class="as-box"/>
-          <text x="14" y="175" class="as-badge">8</text>
-          <rect x="29" y="155" width="52" height="26" rx="5" class="as-match"/>
+          <rect x="-3" y="155" width="34" height="26" rx="5" fill="#08706c" class="as-box"/>
+          <text x="14" y="175" class="as-badge">5</text>
+          <g class="fragment" data-fragment-index="8">
+            <rect x="29" y="155" width="52" height="26" rx="5" class="as-key-match"/>
+          </g>
           <text x="55" y="176" class="as-dna">ε</text>
         </g>
         <g class="as-used">
-          <rect x="-3" y="200" width="34" height="26" rx="5" fill="#8a6512" class="as-box"/>
-          <text x="14" y="220" class="as-badge">6</text>
+          <rect x="-3" y="200" width="34" height="26" rx="5" fill="#803987" class="as-box"/>
+          <text x="14" y="220" class="as-badge">8</text>
           <text x="55" y="221" class="as-dna">ε</text>
         </g>
         <g class="as-used">
-          <rect x="-3" y="245" width="34" height="26" rx="5" fill="#7b42a6" class="as-box"/>
-          <text x="14" y="265" class="as-badge">4</text>
+          <rect x="-3" y="245" width="34" height="26" rx="5" fill="#974214" class="as-box"/>
+          <text x="14" y="265" class="as-badge">2</text>
           <text x="55" y="266" class="as-dna">ε</text>
         </g>
         <g class="as-used">
-          <rect x="-3" y="290" width="34" height="26" rx="5" fill="#c03972" class="as-box"/>
-          <text x="14" y="310" class="as-badge">5</text>
+          <rect x="-3" y="290" width="34" height="26" rx="5" fill="#9c2636" class="as-box"/>
+          <text x="14" y="310" class="as-badge">1</text>
           <text x="55" y="311" class="as-dna">ε</text>
         </g>
         <g class="as-used">
-          <rect x="-3" y="335" width="34" height="26" rx="5" fill="#ab481c" class="as-box"/>
-          <text x="14" y="355" class="as-badge">2</text>
+          <rect x="-3" y="335" width="34" height="26" rx="5" fill="#235a9e" class="as-box"/>
+          <text x="14" y="355" class="as-badge">6</text>
           <text x="55" y="356" class="as-dna">ε</text>
         </g>
         <g class="as-used">
-          <rect x="-3" y="380" width="34" height="26" rx="5" fill="#2366ab" class="as-box"/>
-          <text x="14" y="400" class="as-badge">1</text>
+          <rect x="-3" y="380" width="34" height="26" rx="5" fill="#236c38" class="as-box"/>
+          <text x="14" y="400" class="as-badge">4</text>
           <text x="55" y="401" class="as-dna">ε</text>
         </g>
         <g class="as-used">
-          <rect x="-3" y="425" width="34" height="26" rx="5" fill="#128062" class="as-box"/>
+          <rect x="-3" y="425" width="34" height="26" rx="5" fill="#785900" class="as-box"/>
           <text x="14" y="445" class="as-badge">3</text>
           <text x="55" y="446" class="as-dna">ε</text>
         </g>
         <g class="as-used">
-          <rect x="-3" y="470" width="34" height="26" rx="5" fill="#007c91" class="as-box"/>
+          <rect x="-3" y="470" width="34" height="26" rx="5" fill="#4d449d" class="as-box"/>
           <text x="14" y="490" class="as-badge">7</text>
           <text x="55" y="491" class="as-dna">ε</text>
         </g>
       </g>
       <g aria-label="Sorted prefix keys">
         <g class="as-used">
-          <rect x="181" y="155" width="34" height="26" rx="5" fill="#c03972" class="as-box"/>
-          <text x="198" y="175" class="as-badge">5</text>
+          <rect x="181" y="155" width="34" height="26" rx="5" fill="#9c2636" class="as-box"/>
+          <text x="198" y="175" class="as-badge">1</text>
           <text x="157" y="176" class="as-dna">ε</text>
         </g>
         <g class="as-used">
-          <rect x="181" y="200" width="34" height="26" rx="5" fill="#7b42a6" class="as-box"/>
-          <text x="198" y="220" class="as-badge">4</text>
+          <rect x="181" y="200" width="34" height="26" rx="5" fill="#974214" class="as-box"/>
+          <text x="198" y="220" class="as-badge">2</text>
           <text x="157" y="221" class="as-dna">ε</text>
         </g>
         <g class="as-used">
-          <rect x="181" y="245" width="34" height="26" rx="5" fill="#128062" class="as-box"/>
+          <rect x="181" y="245" width="34" height="26" rx="5" fill="#785900" class="as-box"/>
           <text x="198" y="265" class="as-badge">3</text>
           <text x="157" y="266" class="as-dna">ε</text>
         </g>
         <g>
-          <rect x="181" y="290" width="34" height="26" rx="5" fill="#2366ab" class="as-box"/>
-          <text x="198" y="310" class="as-badge">1</text>
-          <rect x="131" y="290" width="52" height="26" rx="5" class="as-match"/>
+          <rect x="181" y="290" width="34" height="26" rx="5" fill="#236c38" class="as-box"/>
+          <text x="198" y="310" class="as-badge">4</text>
+          <g class="fragment" data-fragment-index="8">
+            <rect x="131" y="290" width="52" height="26" rx="5" class="as-key-match"/>
+          </g>
           <text x="157" y="311" class="as-dna">ε</text>
         </g>
         <g class="as-used">
-          <rect x="181" y="335" width="34" height="26" rx="5" fill="#b32f37" class="as-box"/>
-          <text x="198" y="355" class="as-badge">8</text>
+          <rect x="181" y="335" width="34" height="26" rx="5" fill="#08706c" class="as-box"/>
+          <text x="198" y="355" class="as-badge">5</text>
           <text x="157" y="356" class="as-dna">ε</text>
         </g>
         <g class="as-used">
-          <rect x="181" y="380" width="34" height="26" rx="5" fill="#ab481c" class="as-box"/>
-          <text x="198" y="400" class="as-badge">2</text>
+          <rect x="181" y="380" width="34" height="26" rx="5" fill="#235a9e" class="as-box"/>
+          <text x="198" y="400" class="as-badge">6</text>
           <text x="157" y="401" class="as-dna">ε</text>
         </g>
         <g class="as-used">
-          <rect x="181" y="425" width="34" height="26" rx="5" fill="#007c91" class="as-box"/>
+          <rect x="181" y="425" width="34" height="26" rx="5" fill="#4d449d" class="as-box"/>
           <text x="198" y="445" class="as-badge">7</text>
           <text x="157" y="446" class="as-dna">ε</text>
         </g>
         <g class="as-used">
-          <rect x="181" y="470" width="34" height="26" rx="5" fill="#8a6512" class="as-box"/>
-          <text x="198" y="490" class="as-badge">6</text>
+          <rect x="181" y="470" width="34" height="26" rx="5" fill="#803987" class="as-box"/>
+          <text x="198" y="490" class="as-badge">8</text>
           <text x="157" y="491" class="as-dna">ε</text>
         </g>
       </g>
     </g>
-    <path d="M20 503H1540" fill="none" stroke="#dce5eb" stroke-width="2"/>
-    <g transform="translate(0 24)" aria-label="Cycle 1 and its masked output">
-      <text x="93" y="545" class="as-label">Cycle 1</text>
-      <rect x="173" y="524" width="34" height="26" rx="5" fill="#2366ab" class="as-box"/>
-      <text x="190" y="544" class="as-badge">1</text>
-      <path class="as-link" d="M213 537h62m-7-5 7 5-7 5"/>
-      <text x="244" y="525" class="as-overlap">3</text>
-      <rect x="281" y="524" width="34" height="26" rx="5" fill="#ab481c" class="as-box"/>
-      <text x="298" y="544" class="as-badge">2</text>
-      <path class="as-link" d="M321 537h62m-7-5 7 5-7 5"/>
-      <text x="352" y="525" class="as-overlap">2</text>
-      <rect x="389" y="524" width="34" height="26" rx="5" fill="#b32f37" class="as-box"/>
-      <text x="406" y="544" class="as-badge">8</text>
-      <path class="as-link as-cut" d="M429 537h62m-7-5 7 5-7 5"/>
-      <text x="460" y="525" class="as-overlap">0 · cut</text>
-      <rect x="497" y="524" width="34" height="26" rx="5" fill="#2366ab" class="as-box"/>
-      <text x="514" y="544" class="as-badge">1</text>
-      <text x="65" y="579" class="as-label">Contigs</text>
-      <rect x="184.58" y="562" width="32.52" height="23" rx="3" class="as-match"/>
-      <text x="190" y="579" class="as-cycle-dna">CTTCG</text>
-      <rect x="265.48" y="562" width="32.52" height="23" rx="3" class="as-match"/>
-      <rect x="308.84" y="562" width="21.68" height="23" rx="3" class="as-match"/>
-      <text x="298" y="579" class="as-cycle-dna">TCGGGC</text>
-      <rect x="368.06" y="562" width="21.68" height="23" rx="3" class="as-match"/>
-      <text x="406" y="579" class="as-cycle-dna">GCGTTAA</text>
-      <text x="106" y="628" class="as-label">Masked output</text>
-      <text x="206" y="628" style="text-anchor:start" class="as-dna">CTTCG<tspan class="as-masked">g</tspan>GCGT<tspan class="as-masked">t</tspan><tspan class="as-masked">a</tspan><tspan class="as-masked">a</tspan></text>
+    <g class="fragment" data-fragment-index="1">
+      <path d="M20 503H1540" fill="none" stroke="#dce5eb" stroke-width="2"/>
     </g>
-    <g transform="translate(780 24)" aria-label="Cycle 2 and its masked output">
-      <text x="93" y="545" class="as-label">Cycle 2</text>
-      <rect x="173" y="524" width="34" height="26" rx="5" fill="#8a6512" class="as-box"/>
-      <text x="190" y="544" class="as-badge">6</text>
-      <path class="as-link" d="M213 537h62m-7-5 7 5-7 5"/>
-      <text x="244" y="525" class="as-overlap">2</text>
-      <rect x="281" y="524" width="34" height="26" rx="5" fill="#7b42a6" class="as-box"/>
-      <text x="298" y="544" class="as-badge">4</text>
-      <path class="as-link" d="M321 537h62m-7-5 7 5-7 5"/>
-      <text x="352" y="525" class="as-overlap">3</text>
-      <rect x="389" y="524" width="34" height="26" rx="5" fill="#c03972" class="as-box"/>
-      <text x="406" y="544" class="as-badge">5</text>
-      <path class="as-link" d="M429 537h62m-7-5 7 5-7 5"/>
-      <text x="460" y="525" class="as-overlap">1</text>
-      <rect x="497" y="524" width="34" height="26" rx="5" fill="#128062" class="as-box"/>
-      <text x="514" y="544" class="as-badge">3</text>
-      <path class="as-link" d="M537 537h62m-7-5 7 5-7 5"/>
-      <text x="568" y="525" class="as-overlap">1</text>
-      <rect x="605" y="524" width="34" height="26" rx="5" fill="#007c91" class="as-box"/>
-      <text x="622" y="544" class="as-badge">7</text>
-      <path class="as-link as-cut" d="M645 537h62m-7-5 7 5-7 5"/>
-      <text x="676" y="525" class="as-overlap">1 · cut</text>
-      <rect x="713" y="524" width="34" height="26" rx="5" fill="#8a6512" class="as-box"/>
-      <text x="730" y="544" class="as-badge">6</text>
-      <text x="65" y="579" class="as-label">Contigs</text>
-      <rect x="135.80" y="562" width="10.84" height="23" rx="3" class="as-cut-end"/>
-      <rect x="222.52" y="562" width="21.68" height="23" rx="3" class="as-match"/>
-      <text x="190" y="579" class="as-cycle-dna">TGCATACACA</text>
-      <rect x="254.64" y="562" width="21.68" height="23" rx="3" class="as-match"/>
-      <rect x="308.84" y="562" width="32.52" height="23" rx="3" class="as-match"/>
-      <text x="298" y="579" class="as-cycle-dna">CAGTCACC</text>
-      <rect x="357.22" y="562" width="32.52" height="23" rx="3" class="as-match"/>
-      <rect x="443.94" y="562" width="10.84" height="23" rx="3" class="as-match"/>
-      <text x="406" y="579" class="as-cycle-dna">ACCAATTCC</text>
-      <rect x="476.06" y="562" width="10.84" height="23" rx="3" class="as-match"/>
-      <rect x="541.10" y="562" width="10.84" height="23" rx="3" class="as-match"/>
-      <text x="514" y="579" class="as-cycle-dna">CATGATT</text>
-      <rect x="578.64" y="562" width="10.84" height="23" rx="3" class="as-match"/>
-      <rect x="654.52" y="562" width="10.84" height="23" rx="3" class="as-cut-end"/>
-      <text x="622" y="579" class="as-cycle-dna">TCTGTTTT</text>
-      <text x="106" y="628" class="as-label">Masked output</text>
-      <text x="206" y="628" style="text-anchor:start" class="as-dna">TGCATAC<tspan class="as-masked">a</tspan>CAGTCACCAAT<tspan class="as-masked">t</tspan><tspan class="as-masked">c</tspan>CATG<tspan class="as-masked">a</tspan><tspan class="as-masked">t</tspan>TCTGT<tspan class="as-masked">t</tspan><tspan class="as-masked">t</tspan><tspan class="as-masked">t</tspan></text>
+    <g transform="translate(0 24)" class="fragment" data-fragment-index="1" aria-label="Cycle 1 and its masked output">
+      <text x="25" y="545" class="as-label" style="text-anchor:start">Cycle 1</text>
+      <g class="fragment" data-fragment-index="1">
+        <rect x="173" y="524" width="34" height="26" rx="5" fill="#236c38" class="as-box"/>
+        <text x="190" y="544" class="as-badge">4</text>
+      </g>
+      <g class="fragment" data-fragment-index="1">
+        <path class="as-link" d="M213 537h62m-7-5 7 5-7 5"/>
+        <text x="244" y="525" class="as-overlap">3</text>
+      </g>
+      <g class="fragment" data-fragment-index="1">
+        <rect x="281" y="524" width="34" height="26" rx="5" fill="#235a9e" class="as-box"/>
+        <text x="298" y="544" class="as-badge">6</text>
+      </g>
+      <g class="fragment" data-fragment-index="4">
+        <path class="as-link" d="M321 537h62m-7-5 7 5-7 5"/>
+        <text x="352" y="525" class="as-overlap">2</text>
+      </g>
+      <g class="fragment" data-fragment-index="4">
+        <rect x="389" y="524" width="34" height="26" rx="5" fill="#08706c" class="as-box"/>
+        <text x="406" y="544" class="as-badge">5</text>
+      </g>
+      <g class="fragment as-animation-only" data-fragment-index="8">
+        <g class="fragment fade-out" data-fragment-index="9">
+          <path class="as-link" d="M429 537h62m-7-5 7 5-7 5"/>
+          <text x="460" y="525" class="as-overlap">0</text>
+        </g>
+      </g>
+      <g class="fragment" data-fragment-index="9">
+        <path class="as-link as-cut" d="M429 537h62m-7-5 7 5-7 5"/>
+        <text x="460" y="525" class="as-overlap">0 · cut</text>
+      </g>
+      <g class="fragment" data-fragment-index="8">
+        <rect x="497" y="524" width="34" height="26" rx="5" fill="#236c38" class="as-box"/>
+        <text x="514" y="544" class="as-badge">4</text>
+      </g>
+      <text x="25" y="579" class="as-label" style="text-anchor:start">Contigs</text>
+      <g class="fragment" data-fragment-index="1">
+        <rect x="184.58" y="562" width="32.52" height="23" rx="3" class="as-match fragment semi-fade-out as-trim" data-fragment-index="9"/>
+      </g>
+      <g class="fragment" data-fragment-index="1">
+        <text x="190" y="579" class="as-cycle-dna">CT<tspan class="fragment semi-fade-out as-trim" data-fragment-index="9">TCG</tspan></text>
+      </g>
+      <g class="fragment" data-fragment-index="1">
+        <rect x="265.48" y="562" width="32.52" height="23" rx="3" class="as-match"/>
+      </g>
+      <g class="fragment" data-fragment-index="4">
+        <rect x="308.84" y="562" width="21.68" height="23" rx="3" class="as-match fragment semi-fade-out as-trim" data-fragment-index="9"/>
+      </g>
+      <g class="fragment" data-fragment-index="1">
+        <text x="298" y="579" class="as-cycle-dna">TCGg<tspan class="fragment semi-fade-out as-trim" data-fragment-index="9">GC</tspan></text>
+      </g>
+      <g class="fragment" data-fragment-index="4">
+        <rect x="368.06" y="562" width="21.68" height="23" rx="3" class="as-match"/>
+      </g>
+      <g class="fragment" data-fragment-index="4">
+        <text x="406" y="579" class="as-cycle-dna">GCGTtaa</text>
+      </g>
+      <g class="fragment" data-fragment-index="10">
+        <text x="106" y="628" class="as-label">Masked output</text>
+        <text x="206" y="628" style="text-anchor:start" class="as-dna">CTTCG<tspan class="as-masked">g</tspan>GCGT<tspan class="as-masked">t</tspan><tspan class="as-masked">a</tspan><tspan class="as-masked">a</tspan></text>
+      </g>
+      <g class="fragment" data-fragment-index="10">
+        <text x="580" y="628" class="as-note">lowercase = skipped 4-mer start</text>
+      </g>
+    </g>
+    <g transform="translate(780 24)" class="fragment" data-fragment-index="1" aria-label="Cycle 2 and its masked output">
+      <text x="25" y="545" class="as-label" style="text-anchor:start">Cycle 2</text>
+      <g class="fragment" data-fragment-index="4">
+        <rect x="173" y="524" width="34" height="26" rx="5" fill="#803987" class="as-box"/>
+        <text x="190" y="544" class="as-badge">8</text>
+      </g>
+      <g class="fragment" data-fragment-index="4">
+        <path class="as-link" d="M213 537h62m-7-5 7 5-7 5"/>
+        <text x="244" y="525" class="as-overlap">2</text>
+      </g>
+      <g class="fragment" data-fragment-index="1">
+        <rect x="281" y="524" width="34" height="26" rx="5" fill="#974214" class="as-box"/>
+        <text x="298" y="544" class="as-badge">2</text>
+      </g>
+      <g class="fragment" data-fragment-index="1">
+        <path class="as-link" d="M321 537h62m-7-5 7 5-7 5"/>
+        <text x="352" y="525" class="as-overlap">3</text>
+      </g>
+      <g class="fragment" data-fragment-index="1">
+        <rect x="389" y="524" width="34" height="26" rx="5" fill="#9c2636" class="as-box"/>
+        <text x="406" y="544" class="as-badge">1</text>
+      </g>
+      <g class="fragment" data-fragment-index="7">
+        <path class="as-link" d="M429 537h62m-7-5 7 5-7 5"/>
+        <text x="460" y="525" class="as-overlap">1</text>
+      </g>
+      <g class="fragment" data-fragment-index="7">
+        <rect x="497" y="524" width="34" height="26" rx="5" fill="#785900" class="as-box"/>
+        <text x="514" y="544" class="as-badge">3</text>
+      </g>
+      <g class="fragment" data-fragment-index="7">
+        <path class="as-link" d="M537 537h62m-7-5 7 5-7 5"/>
+        <text x="568" y="525" class="as-overlap">1</text>
+      </g>
+      <g class="fragment" data-fragment-index="7">
+        <rect x="605" y="524" width="34" height="26" rx="5" fill="#4d449d" class="as-box"/>
+        <text x="622" y="544" class="as-badge">7</text>
+      </g>
+      <g class="fragment as-animation-only" data-fragment-index="7">
+        <g class="fragment fade-out" data-fragment-index="9">
+          <path class="as-link" d="M645 537h62m-7-5 7 5-7 5"/>
+          <text x="676" y="525" class="as-overlap">1</text>
+        </g>
+      </g>
+      <g class="fragment" data-fragment-index="9">
+        <path class="as-link as-cut" d="M645 537h62m-7-5 7 5-7 5"/>
+        <text x="676" y="525" class="as-overlap">1 · cut</text>
+      </g>
+      <g class="fragment" data-fragment-index="7">
+        <rect x="713" y="524" width="34" height="26" rx="5" fill="#803987" class="as-box"/>
+        <text x="730" y="544" class="as-badge">8</text>
+      </g>
+      <text x="25" y="579" class="as-label" style="text-anchor:start">Contigs</text>
+      <g class="fragment as-animation-only" data-fragment-index="7">
+        <g class="fragment fade-out" data-fragment-index="9">
+          <rect x="135.80" y="562" width="10.84" height="23" rx="3" class="as-match"/>
+        </g>
+      </g>
+      <g class="fragment" data-fragment-index="9">
+        <rect x="135.80" y="562" width="10.84" height="23" rx="3" class="as-cut-end"/>
+      </g>
+      <g class="fragment" data-fragment-index="4">
+        <rect x="222.52" y="562" width="21.68" height="23" rx="3" class="as-match fragment semi-fade-out as-trim" data-fragment-index="9"/>
+      </g>
+      <g class="fragment" data-fragment-index="4">
+        <text x="190" y="579" class="as-cycle-dna">TGCATACa<tspan class="fragment semi-fade-out as-trim" data-fragment-index="9">CA</tspan></text>
+      </g>
+      <g class="fragment" data-fragment-index="4">
+        <rect x="254.64" y="562" width="21.68" height="23" rx="3" class="as-match"/>
+      </g>
+      <g class="fragment" data-fragment-index="1">
+        <rect x="308.84" y="562" width="32.52" height="23" rx="3" class="as-match fragment semi-fade-out as-trim" data-fragment-index="9"/>
+      </g>
+      <g class="fragment" data-fragment-index="1">
+        <text x="298" y="579" class="as-cycle-dna">CAGTC<tspan class="fragment semi-fade-out as-trim" data-fragment-index="9">ACC</tspan></text>
+      </g>
+      <g class="fragment" data-fragment-index="1">
+        <rect x="357.22" y="562" width="32.52" height="23" rx="3" class="as-match"/>
+      </g>
+      <g class="fragment" data-fragment-index="7">
+        <rect x="443.94" y="562" width="10.84" height="23" rx="3" class="as-match fragment semi-fade-out as-trim" data-fragment-index="9"/>
+      </g>
+      <g class="fragment" data-fragment-index="1">
+        <text x="406" y="579" class="as-cycle-dna">ACCAATtc<tspan class="fragment semi-fade-out as-trim" data-fragment-index="9">C</tspan></text>
+      </g>
+      <g class="fragment" data-fragment-index="7">
+        <rect x="476.06" y="562" width="10.84" height="23" rx="3" class="as-match"/>
+      </g>
+      <g class="fragment" data-fragment-index="7">
+        <rect x="541.10" y="562" width="10.84" height="23" rx="3" class="as-match fragment semi-fade-out as-trim" data-fragment-index="9"/>
+      </g>
+      <g class="fragment" data-fragment-index="7">
+        <text x="514" y="579" class="as-cycle-dna">CATGat<tspan class="fragment semi-fade-out as-trim" data-fragment-index="9">T</tspan></text>
+      </g>
+      <g class="fragment" data-fragment-index="7">
+        <rect x="578.64" y="562" width="10.84" height="23" rx="3" class="as-match"/>
+      </g>
+      <g class="fragment as-animation-only" data-fragment-index="7">
+        <g class="fragment fade-out" data-fragment-index="9">
+          <rect x="654.52" y="562" width="10.84" height="23" rx="3" class="as-match"/>
+        </g>
+      </g>
+      <g class="fragment" data-fragment-index="9">
+        <rect x="654.52" y="562" width="10.84" height="23" rx="3" class="as-cut-end"/>
+      </g>
+      <g class="fragment" data-fragment-index="7">
+        <text x="622" y="579" class="as-cycle-dna">TCTGTttt</text>
+      </g>
+      <g class="fragment" data-fragment-index="10">
+        <text x="106" y="628" class="as-label">Masked output</text>
+        <text x="206" y="628" style="text-anchor:start" class="as-dna">TGCATAC<tspan class="as-masked">a</tspan>CAGTCACCAAT<tspan class="as-masked">t</tspan><tspan class="as-masked">c</tspan>CATG<tspan class="as-masked">a</tspan><tspan class="as-masked">t</tspan>TCTGT<tspan class="as-masked">t</tspan><tspan class="as-masked">t</tspan><tspan class="as-masked">t</tspan></text>
+      </g>
     </g>
   </g>
 </svg>
