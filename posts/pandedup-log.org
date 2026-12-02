@@ -22,11 +22,80 @@ searches of patterns of length around $m=32$ while allowing up to $k-m=8$ errors
 
 Here are my notes of developing [[https://github.com/ragnargrootkoerkamp/pandedup][pandedup]], a tool for deduplicating (human) pangenomes.
 
-As input we take the 3.3GB AGC file that we parse using the (vibe coded) =ragc=
+As input we take the 3.3GB AGC [[https://s3-us-west-2.amazonaws.com/human-pangenomics/submissions/B4174A5F-F20E-4DCF-8470-F8A907B640BC--HPRCv2_0.6.1_pr_agc_submission/HPRC_r2_assemblies_0.6.1.agc][file]] linked here that we parse using the (vibe coded) =ragc=
 Rust port.
 The implementation uses multiple decoder instances to parse multiple samples in
 parallel and sends them to a single thread (using a =mpsc=) that does the actual
 deduplication.
+
+* Pandedup overview / summary
+3 algorithms:
+- Dedup: quick & dirty deduplication of phrases
+- Matchtigs: stitch contigs together without introducing new kmers
+- Masked superstring: stitch any contigs, mask out new kmers
+
+Edge case:
+- strings shorter than k are carried over manually
+  
+** Methods
+*** Dedup
+Goal: build a quick & dirty SPSS of a pangenome that preserves all k-mers.
+
+Idea: do some parse and drop all duplicate phrases.
+- Requirement: consecutive phrases overlap by $\geq k-1$, so that each \(k\)-mer
+  is contained in a phrase a
+**** Parses
+- *closed syncmers*: windows (ell-mers) with their contained minimizer k-mer at
+  their start or end.
+- *minimizer span*: syncmers overlap. Instead, use $(k-1,w)$ minimizers and let
+  each phrase be the span of two consecutive minimizers.
+  - 10% fewer output bases
+  - fewer phrases
+- *shorter minimizers*: use $k'=8$ minimizers, and go from one to $k-1$ after the
+  end of the next
+  - 25% smaller
+- *fracminhash*: sample each kmer with fixed probability.
+  - worse
+**** Implementation
+- Added multi-threaded AGC decompression to =ragc=.
+
+*** Matchtigs
+*** Masked superstring
+** Results
+
+| Tool         | Recorded version                                                      |
+|--------------+-----------------------------------------------------------------------|
+| HPRCv2 input | 0.6.1                                                                 |
+| pandedup     | 0.1.0 in the current manifest; benchmark binary revision not recorded |
+| GGCAT        | 2.2.0 dependency; native CLI build used commit 806405e3               |
+| AGC          | Version not recorded; the existing archive was used                   |
+| KmerCamel    | Local dirty build; version not recorded                               |
+| matchtigs    | 2.1.9                                                                 |
+| Deacon       | 0.18.0                                                                |
+| Sassy        | Benchmark revision not recorded                                       |
+
+
+
+K below means 31 or 63. The command stubs are in justfile (justfile), and the measurements are in the k=31 results (benchmark-results/pipeline-k31-hellman.tsv), k=63 results (benchmark-results/pipeline-k63-hellman.tsv), and downstream results (benchmark-results/pipeline-downstream.tsv).
+
+| Arrow                                        | Invocation                                                                                     | k=31: time; output                            | k=63: time; output                         |
+|----------------------------------------------+------------------------------------------------------------------------------------------------+-----------------------------------------------+--------------------------------------------|
+| HPRCv2 → AGC archive                         | agc create … (not run; prebuilt archive used)                                                  | —; archive 1.40 Tbp / 3.30 GB                 | —; same archive                            |
+| AGC → dedup                                  | pandedup dedup hprcv2.agc -k K -w 100 -o dedup.fa                                              | 4.5 m; 10.51 Gbp / 10.69 GB                   | 4.5 m; 14.72 Gbp / 14.90 GB                |
+| Dedup → unitigs                              | pandedup ggcat dedup.fa -k K --mode none -o unitigs.fa                                         | 1.1 m; 9.29 Gbp / 12.91 GB                    | 1.5 m; 17.49 Gbp / 21.18 GB                |
+| Dedup → eulertigs                            | pandedup ggcat dedup.fa -k K --mode eulertigs -o eulertigs.fa                                  | 1.1 m; 5.36 Gbp / 6.40 GB                     | 1.5 m; 9.59 Gbp / 10.75 GB                 |
+| HPRCv2 → unitigs                             | Native GGCAT unitig build on staged plain FASTA (exact CLI not retained)                       | 28 m; 9.29 Gbp / 12.91 GB                     | 31 m; 17.49 Gbp / 21.18 GB                 |
+| Eulertigs → MSS (pandedup)                   | pandedup mss eulertigs.fa -k K -o mss.pandedup.fa                                              | 10 s; 4.41 Gbp / 4.41 GB                      | 18 s; 7.83 Gbp / 7.83 GB                   |
+| Eulertigs → MSS (KmerCamel)                  | kmercamel compute -k K -a greedy -S -o mss.fa eulertigs.fa                                     | 1.1 h; 4.37 Gbp / 4.37 GB                     | 6.0 h; 7.83 Gbp / file bytes not tabulated |
+| Unitigs → greedy matchtigs (pandedup)        | pandedup matchtigs unitigs.fa -k K -o greedytigs.fa                                            | 2.9 m; 4.76 Gbp / 4.85 GB                     | 3.0 m; 8.26 Gbp / 8.34 GB                  |
+| Unitigs+links → greedy matchtigs (matchtigs) | matchtigs --bcalm-in unitigs.links.fa -k K -t 96 --greedytigs-fa-out greedytigs.fa             | No successful result; output size unavailable | 41 m; 8.43 Gbp / 8.71 GB                   |
+| Greedy matchtigs → Deacon index              | deacon index build -k 31 -t 64 -o greedytigs.idx greedytigs.fa                                 | 47 s; 3.57 GB index                           | 79 s; 3.85 GB index                        |
+| Greedy matchtigs → Sassy CPU                 | sassy search --v2 --pattern-file patterns.txt --pattern-batch-size 64 greedytigs.fa -k 4 -j 96 | 7.6 m; stdout discarded                       | 13.3 m; stdout discarded                   |
+| Greedy matchtigs → Sassy GPU                 | GPU-enabled Sassy search; full FASTA, 16 workers (full CLI not retained)                       | 31 s; stdout discarded                        | 29 s; stdout discarded                     |
+
+The native GGCAT source-input command and the full Sassy GPU command were not preserved in the local run notes, so I’ve marked those instead of reconstructing exact flags.
+
+
 
 * Syncmers
 We can use the =simd-minimizers= crate to extract /syncmers/, which (in my
@@ -700,7 +769,7 @@ Download the result here:
 https://ragnargrootkoerkamp.nl/upload/hprcv2-k63-greedytigs.fa.zst
 
 ** GGCAT
-GGCAT implements fout types of tig output:
+GGCAT implements four types of tig output:
 (Refer to [[file:tigs/tigs.org][this post]] summarizing types of tigs.)
 - Unitigs: the default.
   
@@ -2076,9 +2145,60 @@ them anymore: 17.86GB MaxRSS during the algorithm, and ~21GB at the end.
 - it's k=63, not k=64
 - build for k=31 and k=127?
 - another implementation of matchtigs is USTAR2: https://github.com/CominLab/USTAR2
+- https://masked-superstrings.github.io
 
 
 ** Related issues
 - https://github.com/algbio/matchtigs/issues/8
 - https://github.com/OndrejSladky/kmercamel/issues/105
 - https://github.com/OndrejSladky/kmercamel/issues/106
+
+* Nov 22: genome informatics data
+
+** Starting prompt
+I'm collecting numbers for a presentation.
+First, let's organize all things to benchmark and collect metrics:
+- hprcv2 -> agc: AGC
+- agc -> dedup: pandedup
+- dedup -> unitigs: GGCAT
+- dedup -> eulertigs: GGCAT
+- dedup -> greedytigs: GGCAT
+- unitigs -> mss: pandedup
+- eulertigs -> greedytigs: pandedup
+- unitigs -> mss: kmercamel
+- unitigs -> greedytigs: matchtigs
+
+- call GGCAT through pandedup
+- kmercamel: https://github.com/OndrejSladky/kmercamel ~/g/clones/kmercamel, ~/bin/kmercamel
+  - https://github.com/OndrejSladky/kmercamel/issues/106
+- matchtigs: https://github.com/algbio/matchtigs via `cargo install kmercamel`
+  - https://github.com/algbio/matchtigs/issues/8
+
+First verify that I got these right.
+
+Make a 'dot' graph of this. First, just show the file formats and for each tool 1 color of arrows of transforms it supports.
+Later, add metrics to these arrows.
+
+fix k=31 throughout.
+Collect walltime, CPU time, and max memory usage
+Make a plan to run this on hellman
+*** Notes
+- GGCAT eulertigs suuuuper slow; mostly waiting for a few/one thread
+  =bin/pandedup ggcat dedup.fa -k 31 --mode greedy-matchtigs -o greedytigs.ggcat.fa=
+- Should rerun with =-m= flag
+
+- compare to https://github.com/OndrejSladky/kmercamel/issues/106#issuecomment-5899737715
+** Sassy CPU
+- 43 pattern*Gbp/s
+** Sassy GPU
+| Spec             | Local GTX 1650 Ti Mobile | Feigenbaum RTX 3090 |
+|------------------+--------------------------+---------------------|
+| VRAM             | 4 GB GDDR6               | 24 GiB GDDR6X       |
+| Memory bandwidth | Up to 192 GB/s           | 936 GB/s            |
+| CUDA cores       | 1,024                    | 10,496              |
+| Tensor cores     | None                     | Third-generation    |
+
+- 
+
+** =deacon index build=
+- 47s
