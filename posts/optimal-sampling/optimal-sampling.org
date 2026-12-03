@@ -125,7 +125,7 @@ For each $d|n$, the number of parts with $d$ vertices matches $\ell_d$.
 There is a natural bijection $V_n \equiv E_{n-1}$, where vertices
 of $\dbgn$ correspond to an edges between two \(n-1\)-mers in $\dbg{n-1}$.
 This way, the vertex partition of $\dbgn$ extends to a partitioning of the edges of
-$\dbg{n-1}$ into $Z_n$ cycles that all have length dividing $n$ and correspond
+$\dbg{n-1}$ into $Z_n$ /pure/ cycles that all have length dividing $n$ and correspond
 to the projection of a cyclic string of length $n$.
 
 *TODO figure for $n=3$ or $n=5$.*
@@ -279,6 +279,7 @@ which indeed matches the conjecture of the previous section.
 The small results of [cite/t:@sampling-lower-bound] suggest that
 in addition to /odd/ $k$ and $n$, the bound holds for /all/ $k$ and $n$ when $w=\sigma=2$.
 
+*Local vs global schemes.*
 In the context of sampling and minimizer schemes, $f$ is usually defined as a
 "local" function taking only the window $W\in A^\ell$, without and global state.
 Thus, ideally the goal is to find a "clean" or "pure" function $f$ (or $\lambda$) that achieves
@@ -288,71 +289,81 @@ solution to an optimization problem, and not every independent set will
 naturally correspond to a local sampling scheme.
 
 
-* Mykkeltveit embedding
-** The classical Mykkeltveit embedding
-
-*TODO* Explain why this decycling
+* an optimal independent set using the Mykkeltveit embedding
+** The Mykkeltveit embedding
 
 The Mykkeltveit embedding was introduced by [cite/t:@mykkeltveit] in order to
-prove a conjecture of Lempel [cite:@lempel71] stating that the order-\(n\) De Bruijn graph $B_n$
-can be made acyclic by removing $Z(n)$ vertices. In particular, it is clear that
-$Z(n)$, the number of disjoint cycles is $Z(n)$ and thus that this is a lower bound.
+prove a conjecture of [cite/t:@lempel71] stating that the $\dbgn$
+can be made acyclic by removing $Z_n$ vertices for every $n\in \mathbb N$, i.e., one vertex per conjugacy class.
+Since the conjugacy classes form a disjoint partition of $V(\dbgn)$, it is clear
+that $Z_n$ is at least a lower bound.
 
-In particular, a node $w=w_0\dots w_{n-1}$ of the De Bruijn graph is mapped to
-\begin{equation*}
-f(w) = \sum_{i=0}^{n-1} w_i \cdot \omega^i,
-\end{equation*}
+In particular, a vertex $w=w_0\dots w_{n-1}$ of $\dbgn$ is mapped to
+$$f(w) = \sum_{i=0}^{n-1} w_i \cdot \omega^i,$$
 where $\omega=\omega_n$ is the complex \(n\)-th root of unity.
-The Mykkeltveit decycling set [cite:@minimum-decycling-set] then consists of all
+Rotating $w$ into $w'=w_1\dots w_{n-1}w_0$ then gives $f(w') = \omega^{-1} f(w)$.
+The Mykkeltveit decycling set then consists of all
 words with $\pi-2\pi/n \leq \arg(f(w)) < \pi$, i.e., those words that are the
-first rotation having positive imaginary part.
+first rotation having positive imaginary part [cite:@minimum-decycling-set;@modmini].
+(When $f(w)=0$ for all rotations of $w$, an arbitrary element of the cycle can be selected.)
+
+The proof that this is a decycling set hinges on the fact that the imaginary
+part of $f(w)$ does not depend on $w_0$.
+Consider a (long) cycle in $\dbgn$. Usually, there will be at least one vertex $v$
+with $\im(f(u))>0$ and at least one vertex $u$ with $\im(f(u))\leq 0$.
+Then, we can also choose these such that $u$ directly precedes $v$, and
+Mykkeltveit shows that in this case, $v$ must be part of the decycling set since
+$\im(f(u))$ is independent of the first character of $u$.
 
 
 ** A new embedding
-We want to build on optimal $w=2$ minimizer scheme for some odd $k$.
-Thus, we must build a function from a length-\(k+1\) window $w=w_1\dots w_{k+1}$
-to $\{0,1\}$. [todo].
+In our setting, the goal is to sample roughly /every other/ vertex of odd-length
+pure cycles of $\dbgn$, rather than just one per pure cycle.
+To achieve this, let $\omega=\omega_{2n}$ be a $2n$'th root of unity,
+so that $(-\omega)^n=-\omega^n = 1$.
+For $u\in A^n$, we define
+$$
+g(u) = \sum_{i=0}^{n-1} u_i (-\omega)^i.
+$$
+We then choose $\lambda(u)$ based on the sign of the imaginary part of $g(u)$:
+$$\lambda(u) := [\im(g(u))>0] = \begin{cases}
+1 & \text{if }\im(g(u))>0\\
+0 & \text{otherwise.}
+\end{cases}.$$
 
-Let $n=k+2$ be odd and now let $\omega=\omega_{2n}$ be a $2n$'th root of unity so that
-$(-\omega)^n=-\omega^n = 1$.
-We define
-\begin{equation*}
-g(w) = \sum_{i=1}^{n-1} w_i (-\omega)^i,
-\end{equation*}
-where the $(-\omega)^0$ term is skipped.
-Like Mykkeltveit, we choose the first or second \(k\)-mer based on the sign of the imaginary part of $g(w)$, $\sign(\im(g(w)))$.
+*TODO* Define g on n-1-mers. Sampled edges then correspond to pos->neg transitions.
 
-Now consider a primitive cyclic context $c=c_0\dots c_{n-1}$ of length $n=k+2$ and the $n$ windows $w_1$ to $w_n$
-contained in it, with $w_j = c_{j}\dots c_{j+n-2}$ with indices modulo $n$.
+Now consider the $n$ rotations $u^j=u_j\dots u_{j+n-1}$ of $u$, with indices modulo $n$.
 Then
 \begin{align*}
-\im(g(w_j))
-&= \im(g(c_{j}\dots c_{j+n-2}))
- = \im\left(\sum_{i=1}^{n-1} c_{j+i} (-\omega)^i\right)
- = \im\left(\sum_{i=0}^{n-1} c_{j+i} (-\omega)^i\right)\\
-&= \im\left((-\omega)^{-j}\sum_{i=0}^{n-1} c_{j+i} (-\omega)^{i+j}\right)
- = \im((-\omega)^{-j}g(w_0)).
+\im(g(u^j))
+&= \im(g(u_j\dots u_{j+n-1}))
+ = \im\left(\sum_{i=0}^{n-1} u_{j+i} (-\omega)^i\right)\\
+&= \im\left((-\omega)^{-j}\sum_{i=0}^{n-1} u_{j+i} (-\omega)^{i+j}\right)
+ = \im((-\omega)^{-j}g(u)).
 \end{align*}
 
-Assuming that $g(w_0)\neq 0$, $(-\omega)^n g(w_0)$ changes imaginary sign $n-1$
-out of $n$ times. Thus, for all but one pair of consecutive windows we choose
+Assuming that $g(u)\neq 0$, $(-\omega)^{-j} g(u_0)$ changes imaginary sign $n-1$ out of $n$ times as $j$ goes from $0$ to $n$.
+In that case, there is only one $j$ along the cycle such that $\lambda(u^j) =
+\lambda(u^{j+1})$, which implies that the remaining vertices form a 
+flips for all but one pair of consecutive windows we choose
 "synchronized" \(k\)-mers. [todo this "big picture stuff" needs to be more precise.]
 
 [todo: distinguish $n$ and $d|n$ for shorter primitive contexts?]
 
-[todo: what if $g(w_0)=0$? Note that $g(w_0)=0$ for periodic sequences.]
+[todo: what if $g(u_0)=0$? Note that $g(w_0)=0$ for periodic sequences.]
 
 ** Degenerate and non-primitive cases
 :PROPERTIES:
 :CUSTOM_ID: mykkeltveit
 :END:
-A (primitive?) cycle $c$ is /degenerate/ when $g(c)=0$.
+A (primitive?) cycle $u$ is /degenerate/ when $g(c)=0$.
 
 Lemma: distinct degenerate cycles are vertex (window)-disjoint, so we can simply
 "hardcode" an alternating order.
 
-Dfn: we can make that order comparible: if $\im(g(w))=0$ but no extended context
-has $g(c)=0$, then set $\lambda_0(w)=0$ (Bryce's notation).
+Dfn: we can make that order comparible: if $\im(g(u))=0$ but no extended context
+has $g(c)=0$, then set $\lambda_0(u)=0$ (Bryce's notation).
 Otherwise, let $a$ be the unique such symbol, and anchor by the
 lexicographically smallest rotation.
 
