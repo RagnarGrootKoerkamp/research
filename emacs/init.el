@@ -28,6 +28,8 @@
 ;;;
 ;;; Leads to better reproducible builds as the versions are pinned.
 (defvar bootstrap-version)
+;; Keep the package build cache usable if the checkout is moved.
+(setq straight-use-symlinks nil)
 (let ((bootstrap-file
        (expand-file-name "straight/repos/straight.el/bootstrap.el" user-emacs-directory))
       (bootstrap-version 5))
@@ -139,7 +141,7 @@
 ;;; org-special-blocks-extra
 ;;;
 (use-package org-special-block-extras
-  :ensure t)
+  :demand t)
 
 ;; Do not inject tooltipster CSS/JS into every slide's <head>.
 (setq org-special-block-add-html-extra nil)
@@ -264,30 +266,31 @@ As can be seen in [[prefix:lbl]]
 ;;;
 
 (defun build/org-files ()
-  "Return all org files under base-dir, excluding emacs/ and submodule/ directories."
-  (directory-files-recursively
-   (file-name-as-directory base-dir) "\\.org$" nil
-   (lambda (x) (and (not (string-match-p "emacs" x))
-                    (not (string-match-p "submodule" x))))))
+  "Skip /notes directory"
+  (let ((notes-dir (expand-file-name "notes" base-dir)))
+    (directory-files-recursively
+     (file-name-as-directory base-dir) "\\.org$" nil
+     (lambda (dir)
+       (and (not (equal (directory-file-name dir) notes-dir))
+            (not (string-match-p "emacs" dir))
+            (not (string-match-p "submodule" dir)))))))
 
 (defun build/export-all ()
   "Export all org-files to Hugo markdown and reveal.js slides."
-  (let ((search-path (file-name-as-directory base-dir)))
-    (message "[build] Looking for files at %s" search-path)
-    (dolist (org-file (build/org-files))
-      (let ((md-file (expand-file-name
-                      (concat (file-name-base org-file) ".md")
-                      (expand-file-name
-                       (if (string-match-p "/teaching/" org-file)
-                           "content/teaching"
-                         "content/posts")
-                       base-dir))))
-        (when (file-newer-than-file-p org-file md-file)
-          (with-current-buffer (find-file org-file)
-            (message "[build] Exporting (hugo) %s" org-file)
-            (org-hugo-export-wim-to-md :all-subtrees nil nil nil)))))
-    (build/export-slides)
-    (message "Done!")))
+  (message "[build] Looking for files at %s" base-dir)
+  (dolist (org-file (build/org-files))
+    (with-current-buffer (find-file-noselect org-file)
+      ;; Subtrees can produce multiple files, so always export them.
+      ;; For whole files, compare against the path ox-hugo will actually write via `#+hugo_custom_front_matter: :url`.
+      (when (or (org-hugo--buffer-has-valid-post-subtree-p)
+                (let* ((info (org-export-get-environment 'hugo))
+                       (dir (org-hugo--get-pub-dir info))
+                       (md-file (org-export-output-file-name ".md" nil dir)))
+                  (file-newer-than-file-p org-file md-file)))
+        (message "[build] Exporting (hugo) %s" org-file)
+        (org-hugo-export-wim-to-md :all-subtrees))))
+  (build/export-slides)
+  (message "Done!"))
 
 (defun build/export-slides ()
   "Export org files with #+reveal_export_file_name as reveal.js slides."
