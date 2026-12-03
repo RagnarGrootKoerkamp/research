@@ -278,17 +278,21 @@ As can be seen in [[prefix:lbl]]
 (defun build/export-all ()
   "Export all org-files to Hugo markdown and reveal.js slides."
   (message "[build] Looking for files at %s" base-dir)
-  (dolist (org-file (build/org-files))
-    (with-current-buffer (find-file-noselect org-file)
-      ;; Subtrees can produce multiple files, so always export them.
-      ;; For whole files, compare against the path ox-hugo will actually write via `#+hugo_custom_front_matter: :url`.
-      (when (or (org-hugo--buffer-has-valid-post-subtree-p)
-                (let* ((info (org-export-get-environment 'hugo))
-                       (dir (org-hugo--get-pub-dir info))
-                       (md-file (org-export-output-file-name ".md" nil dir)))
-                  (file-newer-than-file-p org-file md-file)))
-        (message "[build] Exporting (hugo) %s" org-file)
-        (org-hugo-export-wim-to-md :all-subtrees))))
+  (let* ((slides-dir (expand-file-name "slides" base-dir))
+         (slide-defaults (expand-file-name "defaults.setup" slides-dir)))
+    (dolist (org-file (build/org-files))
+      (with-current-buffer (find-file-noselect org-file)
+        ;; Subtrees can produce multiple files, so always export them.
+        ;; For whole files, check the Markdown output against its sources.
+        (when (or (org-hugo--buffer-has-valid-post-subtree-p)
+                  (let* ((info (org-export-get-environment 'hugo))
+                         (dir (org-hugo--get-pub-dir info))
+                         (md-file (org-export-output-file-name ".md" nil dir)))
+                    (or (file-newer-than-file-p org-file md-file)
+                        (and (file-in-directory-p org-file slides-dir)
+                             (file-newer-than-file-p slide-defaults md-file)))))
+          (message "[build] Exporting (hugo) %s" org-file)
+          (org-hugo-export-wim-to-md :all-subtrees)))))
   (build/export-slides)
   (message "Done!"))
 
