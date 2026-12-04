@@ -1,0 +1,74 @@
+#+title: Getting rid of match bonus for local alignment
+#+filetags: pairwise-alignment wfa wip
+#+OPTIONS: ^:{} num: num:t
+#+hugo_front_matter_key_replace: author>authors
+#+hugo_paired_shortcodes: %notice %detail
+#+toc: headlines 3
+#+hugo_level_offset: 1
+#+date: <2026-12-04 Fri>
+# #+hugo_custom_front_matter: :featuredImage /banners/pescara-sunrise.jpeg :featuredImageCaption Pescara sunrise
+
+This follows up on a [[file:alignment-scores-transform/alignment-scores-transform.org][previous post]] on transforming alignment scores using
+potential functions, and is based on discussions with Richard Durbin.
+
+In graphs with negative edge weights but no negative cycles, we can use a
+/potential/ $\phi$ to get rid of those.
+In particular, if $\phi(u)$ is a lowerbound on (more negative than) the cheapest
+possible cost of a path from the start to $u$, then $d'(u) = d(u) - \phi(u)$ will always be
+positive, and we can replace edge costs via
+$$
+d'(u,v) = d(u,v) + \phi(u) - \phi(v),
+$$
+such that they all become non-negative assuming $\phi$ is chosen appropriately.
+
+We want to use the 1/1/7/1 cost-model for extension alignment with WFA:
+- match bonus $B=1$ (cost $M=-1$);
+- substitution cost $X=1$;
+- gap-open cost $O=7$ excluding the initial extend (?);
+- gap-extend cost $E=1$.
+
+** An asymmetric potential
+
+We can use a potential of $\phi(u) = \phi(i,j) = -i$ as a lower bound on the cost of
+a cell, since we have at most $\min(i,j)$ matches to $u=(i,j)$.
+(Other possible potentials are $-(i+j)$, $-j$, and $-(i+j)/2$.)
+We then replace $d(i,j)$ to $d'(i,j)$ by
+$$d'(i,j) = d(i,j) - \phi(i,j) = d(i,j) + i.$$
+
+Then, costs transform as follows:
+- match bonus $M'=0$:
+  $$M'= M + \phi(i,j) - \phi(i+1,j+1) = -1  -i +(i+1) = 0.$$
+- substitution cost $X'=2$:
+  $$X'=X + \phi(i,j) - \phi(i+1,j+1) = 1  -i +(i+1) = 2.$$
+- gap-open cost $O'=7$.
+- extend cost $E'=1$ in the $j$ direction
+  $$E' = E + \phi(i,j) - \phi(i, j+1) = 1 - i +i = 1.$$
+- extend cost $E'=2$ in the $i$ direction
+  $$E' = E + \phi(i,j) - \phi(i+1, j+1) = 1 - i +(i+1) = 2.$$
+
+Then if a cell is at distance $d'(i,j)$, the real cost would be
+$$d(i,j) = d'(i,j) + \phi(i,j) = d'(i,j) - i.$$
+
+To summarize: 0/2/7/(1,2).
+
+** A symmetric version
+We could also use the symmetric potential $\phi(i,j) = -(i+j)/2$. Then we
+obtain:
+- $M' = 0$,
+- $X' = 2$,
+- $O' = 7$,
+- $E' = 3/2$.
+
+To make this integral, we double to get:
+- $M' = 0$,
+- $X' = 4$,
+- $O' = 14$,
+- $E' = 3$.
+
+Then the final cost of a cell is
+$$d(i,j) = d'(i,j) - (i + j).$$
+
+To summarize: 0/4/14/3.
+
+
+# #+print_bibliography:
