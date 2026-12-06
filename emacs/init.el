@@ -278,8 +278,10 @@ As can be seen in [[prefix:lbl]]
 (defun build/export-all ()
   "Export all org-files to Hugo markdown and reveal.js slides."
   (message "[build] Looking for files at %s" base-dir)
-  (let* ((slides-dir (expand-file-name "slides" base-dir))
-         (slide-defaults (expand-file-name "defaults.setup" slides-dir)))
+  (let ((setup-files (mapcar (lambda (section)
+                              (expand-file-name "defaults.setup"
+                                                (expand-file-name section base-dir)))
+                            '("posts" "slides"))))
     (dolist (org-file (build/org-files))
       (with-current-buffer (find-file-noselect org-file)
         ;; Subtrees can produce multiple files, so always export them.
@@ -289,8 +291,10 @@ As can be seen in [[prefix:lbl]]
                          (dir (org-hugo--get-pub-dir info))
                          (md-file (org-export-output-file-name ".md" nil dir)))
                     (or (file-newer-than-file-p org-file md-file)
-                        (and (file-in-directory-p org-file slides-dir)
-                             (file-newer-than-file-p slide-defaults md-file)))))
+                        (seq-some (lambda (setup-file)
+                                    (and (file-in-directory-p org-file (file-name-directory setup-file))
+                                         (file-newer-than-file-p setup-file md-file)))
+                                  setup-files))))
           (message "[build] Exporting (hugo) %s" org-file)
           (org-hugo-export-wim-to-md :all-subtrees)))))
   (build/export-slides)
