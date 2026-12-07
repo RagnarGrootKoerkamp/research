@@ -1,0 +1,7 @@
+{{ range .AlternativeOutputFormats -}}
+  {{ $url := .RelPermalink -}}
+  {{ if and (eq .Name "rss") $.IsSection (eq $.Path "/posts") -}}
+    {{ $url = ($.Site.Home.OutputFormats.Get "rss").RelPermalink -}}
+  {{ end -}}
+  {{ printf `<link rel="%s" type="%s" href="%s" title="%s" />` .Rel .MediaType.Type $url $.Site.Title | safeHTML }}
+{{ end -}}
