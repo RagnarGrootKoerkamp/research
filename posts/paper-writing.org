@@ -1,0 +1,220 @@
+#+title: Thoughts on Paper Writing
+#+date: <2026-12-06 Sun>
+#+filetags: @misc 
+#+setupfile: defaults.setup
+#+hugo_custom_front_matter: :featuredImage /banners/gottschalkenberg.jpeg :featuredImageCaption Winter view from Gottschalkenberg
+
+This is a growing list of my thoughts on writing papers.
+
+It's more of a brain dump than a polished text currently.
+
+For examples, see e.g. my [[../static/papers/ptrhash.pdf][PtrHash]], [[../static/papers/quadrank.pdf][QuadRank]], and [[../static/papers/simdquickheap.pdf][QuickHeap]] papers.
+
+* Papers should teach
+Most importantly, to me: *papers are meant to teach the reader*
+something. That is not quite the same as "sharing truth". Teaching requires
+taking the reader along on a journey and motivating the steps taken along the
+way with intuition.
+
+*Sharing truth*, on the other hand, could be in the form of a LEAN proof, or
+simply some plots/tables of results. For papers introducing a new
+method, the new ideas behind the method are the part with impact.
+The results validate that the ideas are good, but the exact numbers are often
+not so relevant long-term.
+
+* The writing process
+I write in org-mode, which is similar to markdown.
+- My writing process starts by adding all (sub)section headers.
+- Then, start dumping information to nested bullet lists in each section.
+- Group information into one paragraphs, and *give a title to each paragraph*.
+- Keep adding bullet points all over the place.
+  - Use a good editor; it's important that you can quickly do something like
+    =ctrl-Enter= to create a new bullet point wherever needed. It often happens
+    to me that I want to quickly note down a side-thought for a different section,
+    and you should do this without getting distracted from main-thoughts.
+- Then start adding in figures and decide which plots/tables are needed.
+  - If the method is simple enough, you can simply explain the figures.
+  - Similarly, results can simply explain and summarize the main plots.
+  - Figure-based papers are much more fun to read than walls of text!
+- Avoid turning bullet points into sentences for as long as possible!
+- Shuffle bullet points around to improve the partitioning into paragraphs, and
+  to improve the /flow/ of each paragraph, which is very often chronological.
+  - (This post is written in this style.)
+- *Lastly*, turn each bullet point into a sentence.
+  - Once bullet points have become sentences, it becomes much harder to shuffle
+    things around to reorganize things, so again, *DO THIS LAST*.
+  - See [[#writing-style][writing style]].
+- Don't overdo the polishing. Reread the full text at least once, but don't start
+  rephrasing all sentences. I like to have some personality in my
+  text, and editing risks replacing this by
+  technically-correct-but-uninteresting sentences.
+
+Just to repeat: *writing is 90% collecting and organizing information!*
+Putting down the actual sentences is often a relatively quick post-processing
+step.
+
+* Writing style
+:PROPERTIES:
+:CUSTOM_ID: writing-style
+:END:
+- Avoid long sentences. Just split them with a period. It's fine.
+- Explain as you would to a friend or colleague.
+  - Write as if you're sending an email or writing a blog.
+- Avoid "I'm writing a paper so I must be formal and airtight" at
+  all costs. The theorems and proofs are for that, but everything else can be
+  relatively chill.
+- Connect bullet points with /flow/: one sentence should almost always naturally
+  follow up on the previous one.
+- Keep things chronological, or in order of argument:
+  - Prefer "we observe that X is bad, which we fix by Y" over "we now do Y because X".
+
+** On LLMs
+- Do not use LLMs for a "quick draft". Once there is any form of running text,
+  you're already (stuck) in a local minimum. Good luck detangling it back to
+  bullet points and shuffling those around.
+- Do not use LLMs for automated polishing. Instead, ask it to highlight broken
+  sentences and rephrase those yourself.
+- No, *just don't*. Maybe I'm just too terminally online, but Claude-generated
+  text /smells. Badly./ I *will* stop reading.
+
+* Paper contents
+- Front loading everywhere! Get to the point ASAP!
+  - There are 0 benefits in "best for last". Don't hide your coolest ideas!
+    Readers will either keep reading for more detail, or be able to infer the
+    rest of the paper and save time.
+- In general, I like to structure my text around paragraphs with bold titles:
+  - For the author, this automatically enforces writing highly structured text.
+  - For readers, this makes it easy to scan the paper for relevant bits and pieces.
+- Simple is good!
+  
+** Abstract
+A great abstract decreases the entropy of the remainder of the paper to near-0
+to the expert reader, saving everybody time :)
+    
+Use the Bioinformatics template:
+- *Motivation.*
+  - quick problem definition
+  - few existing applications
+- *Methods.*
+  - What techniques did you combined?
+  - What new ideas are in the paper?
+  - Don't say "a new technique". Instead, *state the main idea*.
+- *Results.*
+  - Absolute speed numbers on 1 or 2 datasets.
+  - Speedup compared to other SOTA tools on same inputs.
+
+** Introduction
+- *DEFINE THE PROBLEM* both intuitively and formally. Too many papers talk about
+  solutions before stating the exact problem they're solving.
+- Introduce all variables before using them.
+- Add a *contributions* paragraph. Split main contributions and partial/side
+  results.
+
+** Methods
+Methods should actually explain the method.
+If the abstract is 'our implementation uses these 3 existing techniques for
+great results', then the methods should  explain in detail the new algorithmic
+choices that make the implementation fast. If there are none, then why bother
+with a paper anyway?
+- Explain the diff compared to existing methods/tools. In particular, this
+  requires you to *explain the algorithm used in existing tools*.
+- Any term introduced in abstract/intro must come back in the methods, ideally
+  in a bold paragraph title.
+- It often works great to start with a figure and then the text can simply
+  explain the figure.
+
+** Figures
+Please please please, make at least a few good figures summarizing e.g. the data layout.
+- If I open a paper and there's no summarizing figure, I have no idea where to
+  start reading.
+- If you ever want to quickly explain your paper to someone, the figure should
+  be the starting point.
+  - If I've already read a paper and just want the quick summary again, a single
+    figure can often do that, so make sure it's actually included.
+- Consider making presentation slides and then writing your paper around the figures.
+- Prefer a concrete example over an abstract representation.
+- Avoid large flow charts.
+
+** Plots
+1. Label all axes.
+2. In synthetic benchmarks, input sizes often vary from very small to large, so use a *logarithmic x-axis*.
+3. Prefer normalized y-axes:
+   - Scale the y-axis so that the null-hypothesis is a horizontal line.
+     E.g. for sorting algorithms, divide the total time by $n \log n$ and report
+     "ns per fundamental operation".
+     - In a classical log-log plot, $y\sim x$ and $y\sim x^2$ are both shown as
+       "line goes up", and it's hard to distinguish them.
+   - Make sure the unit of the y-axis is interpretable. In particular, total
+     time often is not. "5s for $n=10^6$" is much less informative than
+     "3ns/element".
+4. Avoid throughput axes for micro benchmarks:
+   - Time per element is a more direct measurement.
+   - Prefer *ns/elem*.
+   - "GB/s" requires an assumption on the size of each element to translate
+     back. "GB/elem" might be clearer.
+   - Throughput benchmarks /are/ ok for the final comparison and for e.g. thread-scaling.
+5. Prefer logarithmic y-axes:
+   - This way, each $2\times$ speedup shows the same.
+   - Linear axes where smaller is better have the problem that the most
+     important values all get compressed towards the x-axis.
+   - Linear axes do have the benefit of being slightly easier to interpret.
+6. Linear axes (nearly) always start at 0.
+   - A y-axis of "ns/element" with range =100ns/elem= to =110ns/elem= gives a
+     false sense of big improvements when you make a speedup from =109= to =101=.
+7. Avoid relative results (such as a speedup). These are impossible to interpret in
+   absolute terms and do not allow for back-of-the-envelope comparisons against
+   other tools. Use a logarithmic scale if needed.
+8. If possible, merge results from comparable experiments into one plot, so results can be compared directly.
+ 
+
+*You are not done until you understand and explained why the data is as it is!*
+
+See also Peter Sander’s note on plotting: [cite/title/b:@presenting-data-from-experiments] .
+
+* Submission process
+** Journal submissions
+- As a reviewer, I find it super weird to receive =.docx= submissions.
+  - (Admittedly, it's nice to be able to put inline comments into a document,
+    but they're terrible to look at.)
+  
+** Preprints
+*PREPRINTS ARE NOT JOURNAL SUBMISSIONS!*
+
+Preprints are possibly read more than journal versions, so give some attention
+to formatting. This is your chance to make something shiny that will not be
+messed up by journal typesetters.[fn::Let me praise the Dagstuhl publishing
+process here -- they actually give precise feedback on what they changed.]
+
+- Fix your template:
+  - No line numbers
+  - No excessive margins
+  - No stray journal names/logos (cf. the Oxford Bioinformatics template)
+  - No 'JOURNAL NAME HERE', 'doi: DOI HERE', 'DAY MONTH YEAR'
+- Do include a date!
+  - Make sure the copyright year is correct.
+  - arXiv and bioRxiv will do this for you.
+- No standalone figures on the last pages of the PDF; they should go interleaved
+  with the text.
+
+** Extended versions
+I generally don't see much point in extended journal versions of conference papers.
+
+- As a reader, it's often unclear which to cite and which came first.
+- It's often unclear what is the diff between the two versions. Specify this!
+- Sometimes it's not even acknowledged that one is the extended version of the
+  other at all...
+
+Practical considerations for extended versions.
+
+- A new title is needed.
+- Abstract, intro, and conclusion must be updated
+  - I've reviewed extended-version papers where these are identical... i.e. not
+    so /extended/.
+  - State explicitly that it is an extended paper early in the introduction.
+  - State explicitly what was added compared to the conference version.
+- Roughly 40% new content is typically required
+  - "We add a multi-threaded implementation" is boring.
+  - "We add a GPU implementation" as well.
+  - Generally, extended versions often just add some not-so-interesting engineering on top of the existing ideas.
+   
+#+print_bibliography:
