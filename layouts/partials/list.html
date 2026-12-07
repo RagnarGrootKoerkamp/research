@@ -15,7 +15,8 @@
     {{ range .Paginator.Pages }}
     <li>
       <span class="date">{{ .Date | time.Format (.Site.Params.dateFormat | default "January 2, 2006" ) }}</span>
-      <a class="title" href="{{ .Params.externalLink | default .RelPermalink }}">{{ .Title }}</a>
+      {{/* Slides link to the RevealJs deck instead of the blog version. */}}
+      <a class="title" href="{{ .Params.externalLink | default (partial "slide-link.html" .RelPermalink) }}">{{ .Title }}</a>
       {{ with .Params }}{{ partial "taxonomy/categories_and_tags.html" . }}{{ end }}
     </li>
     {{ end }}
