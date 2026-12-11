@@ -414,15 +414,39 @@ mjx-container {
 
     @media only screen and (max-width: 1365px) {
         display: none;
-        position: absolute;
-        bottom: 1em;
-        left: -2em;
+        position: fixed;
+        z-index: 1;
+        inset-inline: 0.5rem;
+        margin: 0 auto;
+        width: max-content;
+        max-width: min(400px, calc(100% - 1rem));
+        transform: translateY(-100%);
         border: 1px $highlight solid;
         border-radius: 5px;
-        .fn-text {
-            width: max-content;
-            max-width: 400px;
+        overflow-wrap: anywhere;
+
+        // Center on the reference when the browser can keep the popup within the insets.
+        @supports (anchor-scope: --footnote) and (justify-self: anchor-center) {
+            position-anchor: --footnote;
+            bottom: anchor(top);
+            justify-self: anchor-center;
+            margin: 0;
+            transform: none;
         }
+    }
+}
+
+@media only screen and (max-width: 1365px) {
+    sup:has(> .fn-tooltip) {
+        anchor-scope: --footnote;
+    }
+
+    a.footnote-ref {
+        anchor-name: --footnote;
+    }
+
+    .fn-tooltip:hover {
+        display: inline-block;
     }
 }
 
