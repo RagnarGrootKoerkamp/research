@@ -1,0 +1,343 @@
+#+title: Fastmod and Fastrange
+# #+author: Ragnar Groot Koerkamp
+#+date: <2026-12-11 Fri>
+#+filetags: @survey math hpc highlight
+#+setupfile: defaults.setup
+
+This post explains and proves the fastmod trick of [cite/t:@fast-mod], as also explained in
+Daniel Lemire's [[https://lemire.me/blog/2019/02/08/faster-remainders-when-the-divisor-is-a-constant-beating-compilers-and-libdivide/][blogpost]].
+
+If you're here just for the result:
+\begin{equation*}
+\newcommand{\low}{\mathsf{low}}
+\newcommand{\high}{\mathsf{high}}
+x\bmod S
+= \left\lfloor \frac{S\cdot \left(C\cdot x\bmod 2^k\right)}{2^k}\right\rfloor
+= \high_k(S\cdot \low_k(C\cdot x))
+\end{equation*}
+where $k=128$ for 64-bit inputs and $C=\lceil 2^k/S\rceil$.
+
+---
+
+*Motivation.*
+Suppose you're building some kind of hash map. A crucial step is often to map a
+random 64-bit integer hash $x$ to one of $S$ /slots/ of an array.
+Thus, we need to /reduce/ $x\in [2^{64}]$ to a value in $[S] = \{0, \dots, S-1\}$.
+
+When $S$ is a power of $2$, that's easy. But what if that's not the case, for
+example because we don't want to waste too much memory by rounding $S$ up to the next
+power of $2$?
+
+In short, we are looking for an implementation of the following trait:
+#+begin_src rust
+trait Reduce {
+    /// Initialize for target range 0..s.
+    fn new(s: u64) -> Self;
+    /// Quickly 'reduce' the random 64-bit value x to 0..s.
+    fn reduce(&self, x: u64) -> u64;
+}
+#+end_src
+
+*Fastmod.*
+One way do get this is simply $x\bmod s$.
+You may know that computing integer divisions =a / b= can take a lot of CPU
+cycles, and the modulo operation =a % b= is similarly expensive.
+Thus, computing $x\bmod S$ for every key is not ideal.
+
+Since we do a lot of operations with the same modulus $S$,
+then there is a faster way: /fastmod/. This does some up-front expensive
+(division) operations to build a function $f_S(x)$ that uses only cheap
+operations (2 multiplications) to compute $x\bmod S$.
+
+Fastmod was introduced by [cite/t:@fast-mod].
+The reference implementation is their [[https://github.com/lemire/fastmod][=fastmod= library]].
+
+*Fast-range.*
+While modulo is one way of mapping from $[2^{64}]$ to $[S]$, there are other
+ways. One of those is /fast range/, as introduced (again) by Daniel Lemire in
+[[https://lemire.me/blog/2016/06/27/a-fast-alternative-to-the-modulo-reduction/][this blog post]] and the corresponding paper [cite:@fast-range].
+
+For now, I will assume that we work on =u64= integers.
+We will consider =u32= later.
+
+* Widening multiplications
+Before we continue, let's first talk a bit about /widening multiplication/.
+Suppose =a= and =b= are both 64 bits. Then, =a*b= takes up to 128 bits.
+In fact, whenever a CPU computes =a*b=, it actually computes the /full/ 128-bit number!
+In Rust, this operation is called [[https://doc.rust-lang.org/std/primitive.u64.html#method.widening_mul][=widening_mul=]]: it takes two =u64= inputs and
+returns a =u128=.
+
+More generally, we can write
+$$
+a\cdot b = 2^{64}\cdot \high_{64}(a\cdot b) + \low_{64}(a\cdot b),
+$$
+where $\low_{64}(a\cdot b)$ is the low word corresponding to the usual /wrapping/
+multiplication
+$$\low_{64}(a\cdot b) := (a\cdot b)\bmod 2^{64},$$
+and the high word is
+$$\high_{64}(a\cdot b) := \left\lfloor (a\cdot b) / 2^{64}\right\rfloor.$$
+
+As an aside, [[#folded-multiplication][see the appendix]] for an application of widening multiplications in hash functions.
+
+
+* Fastrange
+Let's consider fastrange first, since it's a bit simpler than fastmod.
+It takes a (random) 64-bit integer and linearly scales it to an integer in $[S]$.
+
+Consider $0\leq x<2^{64}$ as a real number. Then we have
+$$0\leq x/2^{64} < 1$$
+and thus
+$$0\leq S\cdot (x/2^{64}) < S.$$
+We can thus extract a slot in $[S]$ via
+$$\left\lfloor S\cdot (x/2^{64})\right\rfloor = \left\lfloor (S\cdot x)/2^{64}\right\rfloor =
+\high(S\cdot x) \in [S].$$
+
+*Pros:* This method is nice because it only uses a single 64-bit multiplication.
+
+*Cons:*
+A drawback of using this method in hash functions is that bits are not well shuffled:
+$\high(S\cdot x)$ only depends strongly on the high $\log_2 S$ bits of $x$.
+In particular, if $S$ is a power of 2 this corresponds to directly taking
+the top $\log_2S$ bits of $x$.
+
+* Fastmod
+Now, let's find out how to efficiently compute $x\bmod S$ fast when $S$ is fixed.
+** Defining mod
+First, note that $x\bmod S$ is /defined/ such that
+$$
+x = \left\lfloor \frac xS \right\rfloor \cdot S + (x\bmod S).
+$$
+Thus,
+$$
+(x\bmod S) :=  x -\left\lfloor \frac xS \right\rfloor \cdot S.
+$$
+In particular, note that this does not require $x$ or $S$ to be integers.
+All that's needed is that $S\neq 0$.
+
+A very useful formula is the following, which allows us to "scale" the modulus
+by any real factor $a$:
+$$
+a\cdot (x\bmod S) = (ax \bmod aS).
+$$
+This follows directly from the definition:
+$$
+(ax\bmod aS) = ax - \left\lfloor\frac{ax}{aS}\right\rfloor \cdot aS = a\left(x -
+\left\lfloor \frac xS\right\rfloor \cdot S\right) = a\cdot (x\bmod s).
+$$
+
+** A Real approach
+
+Using this formula, we can get rid of the $\bmod S$. First, we can divide both sides by
+$S$:
+$$
+x\bmod S = S\cdot \left(\frac xS \bmod 1\right).
+$$
+Thus, if we can compute the fractional part of $x/S$ we're done.
+But we would like to use integers, not floating point values.
+We can do that by scaling everything by a factor $2^k$ (for some $k\in \{32,64,128,\dots\}$ to be determined):
+$$
+x\bmod S = S\cdot \left(\frac xS \bmod 1\right)
+= \frac{S}{2^k}\cdot \left(\frac{2^k\cdot x}{S}\bmod 2^k\right).
+$$
+We can now factor out the division as a constant
+$$
+C_0:=\frac{2^k}{S}
+$$
+we get
+$$
+x\bmod S
+= \frac{S}{2^k}\cdot \left(\frac{2^k}{S}\cdot x\bmod 2^k\right)
+= \frac{S}{2^k}\cdot \left(C_0\cdot x\bmod 2^k\right)
+= \high_k(S\cdot \low_k(C_0\cdot x)).
+$$
+If we now had hardware that could work on infinite precision reals, we would
+have a fast modulo algorithm: compute the product $C_0\cdot x$, throw away high bits for the $\bmod 2^k$, multiply by $S$, and shift right by $k$.
+Alas, that's not the case.
+
+** Rounding
+Let's convert things to integers from the inside out. First, replace the real
+number $C_0$ by the integer
+$$
+C := \left\lceil \frac {2^k}S\right\rceil < C_0 + 1.
+$$
+This slightly increases the value we are computing, which we will get rid of
+later using a floor.
+
+Now, $C\cdot x$ can be up to $x$ larger than $C_0 \cdot x$, and it is not
+immediately clear that 1) this does not overflow the $\bmod 2^k$ and that 2) 
+it does not change the final answer.
+
+Things become clearer if we translate back to the $x \bmod S$ setting, where $x$
+is known to be an integer. Ignoring for the moment any wrap-around issues of the modulo
+operations, we have:
+\begin{align*}
+x\bmod S
+&\leq \frac{S}{2^k}\cdot \left(C\cdot x\bmod 2^k\right)\\
+&= \left(\frac{S}{2^k}\cdot C\cdot x\right)\bmod S\\
+&\leq \left(\frac{S\cdot x}{2^k}\cdot \left(C_0+1\right)\right)\bmod S\\
+&= \left(x + \frac{S\cdot x}{2^k}\right)\bmod S.
+\end{align*}
+If we now *assume that $2^k > S\cdot x$*, the final error term here is $<1$, and since $x$
+and $S$ are integers, this means that $x+S\cdot x/ 2^k$ does not wrap around.
+This implies that the two inequalities hold indeed:
+\begin{equation*}
+x\bmod S
+\leq \frac{S}{2^k}\cdot \left(C\cdot x\bmod 2^k\right)
+< (x\bmod S) + 1
+\end{equation*}
+
+In particular, this means that for 64-bit $S$ and $x$, it suffices to choose $k=128$.
+Then, we can simply take the floor to get our desired result:
+\begin{equation}
+x\bmod S
+= \left\lfloor \frac{S}{2^k}\cdot \left(C\cdot x\bmod 2^k\right)\right\rfloor
+= \high_k(S\cdot \low_k(C\cdot x))
+\end{equation}
+where
+\begin{align*}
+k&=128&&\mathrm{and}& C&=\left\lceil \frac{2^k}{S}\right\rceil.
+\end{align*}
+
+As a final remark, note that the $\high_k(S\cdot \bullet)$ pattern is the same
+as in fastrange. Indeed, $\low_k(C\cdot x)$ is the $k$-bit representation of the
+modulus as a fraction of $1$, and the final $\high(S\cdot \bullet)$ step scales this to $[S]$,
+exactly as we saw with fastrange.
+
+** 32-bit variant
+If $S$ and $x$ are less than $2^{32}$, the code requires just two 64-bit
+multiplications.
+The second multiplication is a widening multiplication that is implemented
+using 128-bit types but compiles to a single 64-bit =mulx= instruction.
+
+Note that since $2^{64}$ itself cannot be represented in a 64-bit integer, we use
+$\lceil 2^k/S\rceil = \lfloor (2^k-1)/S\rfloor +1$.
+#+begin_src rust
+fn fastmod_u32(x: u32, s: u32) -> u32 {
+    assert!(s > 0);
+    let c: u64 = (u64::MAX)/(s as u64) + 1;
+    // 'low_64' wrapping 64-bit multiplication.
+    let y: u64 = c.wrapping_mul(x as u64);
+    // 'high_64' widening multiplication.
+    return (((s as u128) * (y as u128)) >> 64) as u32;
+}
+#+end_src
+
+** 64-bit implementation
+The 64-bit variant requires a $64\times 128\mapsto 192$-bit multiplication, which we
+emulate using two widening $64\times 64\mapsto 128$-bit multiplications.
+#+begin_src rust
+fn fastmod_u64(x: u64, s: u64) -> u64 {
+    assert!(s > 0);
+    let c: u128 = (u128::MAX)/(s as u128) + 1;
+    // 'low_128' wrapping 128-bit multiplication.
+    let y: u128 = c.wrapping_mul(x as u128);
+    // 'high_128' widening multiplication.
+    return high_128(s, y);
+}
+
+/// 'high_128': 64 high bits of the 64*128-bit widening product.
+///
+/// 192  128   64   0
+///  |    |    |  s |
+///  |    |    c    |
+///  |    | yh | yl |  y=s*c
+///  | h=s*yh  |    |
+///  |    | l=s*yl  |
+///  |ans |    |    |
+fn high_128(s: u64, y: u128) -> u64 {
+    let yl: u64 = y as u64;
+    let yh: u64 = (y >> 64) as u64;
+    let l = (s as u128) * (yl as u128);
+    let h = (s as u128) * (yh as u128);
+    ((h + (l >> 64)) >> 64) as u64
+}
+#+end_src
+
+This code compiles to *four 64-bit widening multiplications*: two for the $128\times 64$
+wrapping ($\low$) multiplication, and two for the $64\times 128$ widening
+($\high$) multiplication.
+
+** A faster off-by-one 64-bit variant
+The 32-bit variant is much more compact than the 64-bit variant.
+In fact, looking back at the schematic in the 64-bit variant, the =l=s*yl= multiplication can
+only increase the answer by $1$.
+Thus, if we simply drop =yl=, we save a multiplication and are at most off-by-one.
+
+Maybe you now think that we could also use a 64-bit representation of =c=,
+but that doesn't work: then, inputs exceeding $>2^{32}$ will yield increasingly
+far off results.
+
+** Bit mixing
+Modulo operations have better bit mixing than fastrange:
+when $S$ is not a power of $2$, $x\bmod S$ depends
+on /every/ bit of $x$. Even better, when $S$ is odd, bit $i$ of $x\bmod S$
+depends on all bits of $x$ at positions $\geq i$.[fn::The dependency not always
+strong, for example when $S = 2^{32} \pm 1$. Again, some more theory is needed here.]
+When $S$ is even, the parity bit of $x\bmod S$ just copies over, so this should
+be avoided in case good bit-shuffling is needed.
+
+* Appendix: Hashing using folded multiplication
+:PROPERTIES:
+:CUSTOM_ID: folded-multiplication
+:END:
+To build some intuition on widening multiplications, consider the following hash function, for some fixed
+random constant $C$:
+$$
+h(x) = \high(x\cdot C) \oplus \low(x\cdot C).
+$$
+This does one widening multiplication and then xors together the high and low half of
+the result.
+
+Consider first $\low(x\cdot C)$. This has bits $0,\dots,63$ of $x\cdot C$, where
+bit $i$ corresponds to $2^i$. In particular, bit $i$ depends on bits $0,\dots,i$
+for $x$ and $C$, and does /not/ depend on bits $i+1,\dots,63$ of the two inputs.
+
+Now consider $\high(x\cdot C)$. This has bits $64,\dots,127$ of $x\cdot C$.
+While in theory bit $j$ depends on /all/ input bits of $x$ and $C$, in practice
+that's not really the case: the leading bit 127 of $x\cdot C$ is unlikely to
+change if we modify the last (units) bit of $x$ or $C$.
+In practice, bit $64\leq j < 128$ "strongly"[fn::It would be nice to formalize
+this a bit more.] depends on bits $j-64$ to $63$ of
+the inputs.
+
+We can visualize this for 8-bit values as follows, where the rows indicate
+different input bits and each =*= indicates the input bits on which each output
+bit depends. The =.= indicate a weaker dependency.
+
+#+begin_src 
+  Low      High
+  01234567|89012345
+0 ********|*.......
+1  *******|**......
+2   ******|***.....
+3    *****|****....
+4     ****|*****...
+5      ***|******..
+6       **|*******.
+7        *|********
+#+end_src
+
+If we now xor the low and high parts together, something nice happens: for bit
+$i$ of the output, the $i$'th bit of $\low(x\cdot C)$ depends on the low $i+1$
+bits of each input, while the $i$'th bit of $\high(x\cdot C)$ depends on the
+high $8-i$ bits of the inputs. Thus, after xoring them, each output bit depends on
+/all/ inputs bits!
+
+This function is the base case in many hash functions such as [[https://github.com/cyan4973/xxhash][xxhash]] and
+[[https://github.com/orlp/foldhash][foldhash]]. In fact, the latter is named after its [[https://github.com/orlp/foldhash/blob/master/src/lib.rs#L143][/folded multiply/]] instruction
+which exactly matches what we described above.
+
+The Rust implementation for platforms with widening 64-bit multiplications is:
+#+begin_src rust
+fn folded_multiply(x: u64, y: u64) -> u64 {
+    // This optimizes to a single u64-bit widening multiplication.
+    let full = (x as u128) * (y as u128);
+    // Alternatively, with the widening_mul feature:
+    let full = x.widening_mul(y);
+    let lo = full as u64;
+    let hi = (full >> 64) as u64;
+    lo ^ hi
+}
+#+end_src
+
+#+print_bibliography:
