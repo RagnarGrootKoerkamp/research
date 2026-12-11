@@ -51,12 +51,12 @@ PHastR notes that this last idea has an issue: when a bucket has two keys with
 $h'_2(x) = h'_2(x')$, their target slot is the same regardless of $s$.
 We can fix this by mixing the two strategies: use the high 2 bits of $s$ to
 select a /layout/, and the remaining 6 low bits as a shift (or rotate):
-$h_2(x,s) = h'_2(x, s\rr 6) + s$.
+$h_2(x,s) = h'_2(x, s\gg 6) + s$.
 In particular, PHastR splits the 64 bits of $x$ into $2^2=4$ blocks and selects
-the $(s\rr 6)$'th such block as starting point.
+the $(s\gg 6)$'th such block as starting point.
 This way, most of the time one of the 4 options of the low 2 bits will avoid self-collisions.
 (In fact, we use a similar idea in k-PtrHash in our non-minimal k-PHF paper
-[cite:@nonminimal-kphf], but we mix in $s\rr 6$ using $(x\oplus (s\rr 6))*C$,
+[cite:@nonminimal-kphf], but we mix in $s\gg 6$ using $(x\oplus (s\gg 6))*C$,
 which has much stronger correlation than extracting independent bits from $x$ as
 PHastR does.)
 
